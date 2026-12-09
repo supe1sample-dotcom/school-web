@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bus, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
+import { Bus, Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { useTransit } from '../store/TransitContext';
 
 export const LoginPage: React.FC = () => {
@@ -10,11 +10,15 @@ export const LoginPage: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(true);
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     const res = login(schoolCode, username, password, rememberMe);
     if (!res.ok) {
+      setIsSubmitting(false);
       setError(res.error || 'Authentication failed.');
     } else {
       setError('');
@@ -23,7 +27,7 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="bg-background text-on-surface font-body min-h-screen flex items-center justify-center p-gutter-md antialiased">
-      <main className="w-full max-w-4xl bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
+      <main className="page-enter fade-in w-full max-w-4xl bg-surface border border-outline-variant rounded-xl shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-2">
         {/* Left Branded Panel */}
         <section className="bg-primary-navy text-on-primary-navy p-gutter-xl flex flex-col justify-between gap-8">
           <div className="flex items-center gap-3">
@@ -82,7 +86,7 @@ export const LoginPage: React.FC = () => {
                 value={schoolCode}
                 onChange={(e) => setSchoolCode(e.target.value)}
                 placeholder="e.g. SCH-OAK-2026"
-                className="w-full rounded-lg border border-outline-variant px-3 py-2.5 font-mono text-mono-sm focus:border-primary focus:outline-none"
+                className="w-full rounded-lg border border-outline-variant px-3 py-2.5 font-mono text-mono-sm transition-colors focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </div>
             <div>
@@ -98,7 +102,7 @@ export const LoginPage: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="admin@oakridge"
-                className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md focus:border-primary focus:outline-none"
+                className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md transition-colors focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
             </div>
             <div>
@@ -114,13 +118,14 @@ export const LoginPage: React.FC = () => {
                   type={showPass ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-outline-variant px-3 py-2.5 pr-10 text-body-md focus:border-primary focus:outline-none"
+                  className="w-full rounded-lg border border-outline-variant px-3 py-2.5 pr-12 sm:pr-10 text-body-md transition-colors focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
                   aria-label="Show or hide password"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
+                  aria-pressed={showPass}
+                  className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container active:scale-[0.97] transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {showPass ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -137,30 +142,32 @@ export const LoginPage: React.FC = () => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-outline text-primary focus:ring-primary"
+                  className="rounded border-outline text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 />
                 <span className="text-on-surface-variant">Remember me</span>
               </label>
               <button
                 type="button"
                 onClick={() => navigate('forgot-password')}
-                className="font-label text-label-md text-primary hover:underline"
+                className="font-label text-label-md text-primary hover:underline rounded active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Forgot password?
               </button>
             </div>
 
             {error && (
-              <p className="p-2.5 rounded bg-error-container text-on-error-container text-body-sm">
+              <p role="alert" className="p-2.5 rounded bg-error-container text-on-error-container text-body-sm">
                 {error}
               </p>
             )}
 
             <button
               type="submit"
-              className="w-full py-2.5 rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-navy transition-colors"
+              disabled={isSubmitting}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-navy active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-70"
             >
-              Sign In to Dashboard
+              {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+              <span>{isSubmitting ? 'Signing in...' : 'Sign In to Dashboard'}</span>
             </button>
           </form>
         </section>
@@ -173,16 +180,19 @@ export const ForgotPasswordPage: React.FC = () => {
   const { navigate } = useTransit();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (isSubmitting || !email.trim()) return;
+    setIsSubmitting(true);
     setSent(true);
+    window.setTimeout(() => setIsSubmitting(false), 300);
   };
 
   return (
     <div className="bg-background text-on-surface font-body min-h-screen flex items-center justify-center p-gutter-md antialiased">
-      <main className="w-full max-w-md bg-surface border border-outline-variant rounded-xl shadow-sm p-gutter-xl flex flex-col gap-6">
+      <main className="page-enter fade-in w-full max-w-md bg-surface border border-outline-variant rounded-xl shadow-sm p-gutter-xl flex flex-col gap-6">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary-navy text-on-primary-navy flex items-center justify-center">
             <Bus className="w-5 h-5" aria-hidden="true" />
@@ -207,16 +217,16 @@ export const ForgotPasswordPage: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@oakridge.edu"
-              className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md"
+              className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
           </div>
           {sent && (
-            <div className="p-3 rounded-lg bg-success-container text-on-success-container text-body-sm">
+            <div role="status" className="p-3 rounded-lg bg-success-container text-on-success-container text-body-sm">
               Reset instructions sent! Check your inbox or{' '}
               <button
                 type="button"
                 onClick={() => navigate('reset-password')}
-                className="underline font-label"
+                className="underline font-label rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 proceed to Reset Password
               </button>
@@ -225,14 +235,16 @@ export const ForgotPasswordPage: React.FC = () => {
           )}
           <button
             type="submit"
-            className="w-full py-2.5 rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-navy"
+            disabled={isSubmitting}
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-navy active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-70"
           >
-            Send Reset Link
+            {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            <span>{isSubmitting ? 'Sending...' : 'Send Reset Link'}</span>
           </button>
           <button
             type="button"
             onClick={() => navigate('login')}
-            className="text-center font-label text-label-md text-on-surface-variant hover:text-primary"
+            className="text-center font-label text-label-md text-on-surface-variant hover:text-primary rounded py-1 active:scale-[0.97] transition-[color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Back to Sign In
           </button>
@@ -248,9 +260,11 @@ export const ResetPasswordPage: React.FC = () => {
   const [confirmPass, setConfirmPass] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (newPass.length < 8) {
       setError('Password must be at least 8 characters.');
       return;
@@ -259,13 +273,15 @@ export const ResetPasswordPage: React.FC = () => {
       setError('Passwords do not match.');
       return;
     }
+    setIsSubmitting(true);
     setError('');
     setDone(true);
+    window.setTimeout(() => setIsSubmitting(false), 300);
   };
 
   return (
     <div className="bg-background text-on-surface font-body min-h-screen flex items-center justify-center p-gutter-md antialiased">
-      <main className="w-full max-w-md bg-surface border border-outline-variant rounded-xl shadow-sm p-gutter-xl flex flex-col gap-6">
+      <main className="page-enter fade-in w-full max-w-md bg-surface border border-outline-variant rounded-xl shadow-sm p-gutter-xl flex flex-col gap-6">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary-navy text-on-primary-navy flex items-center justify-center">
             <KeyRound className="w-5 h-5" aria-hidden="true" />
@@ -274,39 +290,45 @@ export const ResetPasswordPage: React.FC = () => {
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="block font-label text-label-md mb-1">New Password *</label>
+            <label htmlFor="rp-new" className="block font-label text-label-md mb-1">
+              New Password *
+            </label>
             <input
+              id="rp-new"
               type="password"
               required
               minLength={8}
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
-              className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md"
+              className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
           </div>
           <div>
-            <label className="block font-label text-label-md mb-1">Confirm Password *</label>
+            <label htmlFor="rp-confirm" className="block font-label text-label-md mb-1">
+              Confirm Password *
+            </label>
             <input
+              id="rp-confirm"
               type="password"
               required
               minLength={8}
               value={confirmPass}
               onChange={(e) => setConfirmPass(e.target.value)}
-              className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md"
+              className="w-full rounded-lg border border-outline-variant px-3 py-2.5 text-body-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
           </div>
           {error && (
-            <p className="p-2.5 rounded bg-error-container text-on-error-container text-body-sm">
+            <p role="alert" className="p-2.5 rounded bg-error-container text-on-error-container text-body-sm">
               {error}
             </p>
           )}
           {done && (
-            <div className="p-3 rounded-lg bg-success-container text-on-success-container text-body-sm">
+            <div role="status" className="p-3 rounded-lg bg-success-container text-on-success-container text-body-sm">
               Password updated!{' '}
               <button
                 type="button"
                 onClick={() => navigate('login')}
-                className="underline font-label"
+                className="underline font-label rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Sign in now
               </button>
@@ -315,9 +337,11 @@ export const ResetPasswordPage: React.FC = () => {
           )}
           <button
             type="submit"
-            className="w-full py-2.5 rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-navy"
+            disabled={isSubmitting}
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-primary text-on-primary font-label text-label-lg hover:bg-primary-navy active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-70"
           >
-            Update Password
+            {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            <span>{isSubmitting ? 'Updating...' : 'Update Password'}</span>
           </button>
         </form>
       </main>

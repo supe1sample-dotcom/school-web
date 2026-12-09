@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bus as BusIcon,
   LocateFixed,
@@ -10,6 +10,8 @@ import {
   RefreshCw,
   School,
 } from 'lucide-react';
+import { isFeaturePermissionActive } from '../store/featurePolicies';
+import { mergeBusTelemetry, useBusTelemetry } from '../store/TelemetryContext';
 import { CURRENT_TRANSIT_DATE, useTransit } from '../store/TransitContext';
 
 export const LiveTrackingPage: React.FC = () => {
@@ -20,13 +22,33 @@ export const LiveTrackingPage: React.FC = () => {
     attendance,
     schoolProfile,
     preferences,
+    featurePolicies,
     updatePreferences,
-    refreshBusPositions,
     selectedBusIdForNav,
     setSelectedBusIdForNav,
     navigate,
     addToast,
   } = useTransit();
+  const { telemetryMap, refreshBusPositions } = useBusTelemetry();
+
+  const etaEnabled =
+    isFeaturePermissionActive(
+      featurePolicies,
+      'schoolDashboard',
+      'etaDisplay',
+      'schoolDashboard'
+    ) &&
+    isFeaturePermissionActive(
+      featurePolicies,
+      'eta',
+      'schoolDashboardEta',
+      'schoolDashboard'
+    );
+
+  const liveBuses = useMemo(
+    () => buses.map((b) => mergeBusTelemetry(b, telemetryMap)),
+    [buses, telemetryMap]
+  );
 
   const [selectedBusId, setSelectedBusId] = useState<string>(() => {
     return selectedBusIdForNav || buses[0]?.id || 'BUS-01';
@@ -34,24 +56,46 @@ export const LiveTrackingPage: React.FC = () => {
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isFullscreen]);
+
+  const handleRefreshLocation = () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    refreshBusPositions();
+    window.setTimeout(() => setIsRefreshing(false), 360);
+  };
 
   useEffect(() => {
     if (selectedBusIdForNav) {
       setSelectedBusId(selectedBusIdForNav);
-      const b = buses.find((x) => x.id === selectedBusIdForNav);
+      const b = liveBuses.find((x) => x.id === selectedBusIdForNav);
       if (b) {
         setZoom(1.25);
         setPan({ x: (50 - b.x) * 2, y: (50 - b.y) * 2 });
       }
       setSelectedBusIdForNav(null);
     }
-  }, [selectedBusIdForNav, buses, setSelectedBusIdForNav]);
+  }, [selectedBusIdForNav, liveBuses, setSelectedBusIdForNav]);
 
-  const selectedBus = buses.find((b) => b.id === selectedBusId) || buses[0];
+  const selectedBus = liveBuses.find((b) => b.id === selectedBusId) || liveBuses[0];
 
   const selectBus = (id: string, center = true) => {
     setSelectedBusId(id);
-    const b = buses.find((x) => x.id === id);
+    const b = liveBuses.find((x) => x.id === id);
     if (b && center) {
       setZoom(1.25);
       setPan({ x: (50 - b.x) * 2, y: (50 - b.y) * 2 });
@@ -65,7 +109,7 @@ export const LiveTrackingPage: React.FC = () => {
   };
 
   const getBusDetails = (busId: string) => {
-    const b = buses.find((x) => x.id === busId);
+    const b = liveBuses.find((x) => x.id === busId);
     if (!b) return null;
     const activeTrip = trips.find((t) => t.bus === b.number && t.status === 'Active');
     const fallbackTrip = trips.find((t) => t.bus === b.number);
@@ -83,7 +127,11 @@ export const LiveTrackingPage: React.FC = () => {
       tripType: trip?.type || 'Pickup',
       assigned,
       boarded,
-      eta: b.status === 'Online' && b.etaMinutes !== null ? `${b.etaMinutes} min` : '—',
+      eta: !etaEnabled
+        ? 'Disabled by Policy'
+        : b.status === 'Online' && b.etaMinutes !== null
+          ? `${b.etaMinutes} min`
+          : '—',
     };
   };
 
@@ -112,10 +160,11 @@ export const LiveTrackingPage: React.FC = () => {
                 'info'
               );
             }}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded border font-label text-label-md transition-colors ${
+            aria-pressed={preferences.telemetryStreamEnabled}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded border font-label text-label-md active:scale-[0.97] transition-[background-color,border-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               preferences.telemetryStreamEnabled
-                ? 'bg-primary-container border-primary/30 text-on-primary-container'
-                : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container-low'
+                ? 'bg-primary-container border-primary/30 text-on-primary-container hover:bg-primary-container/80'
+                : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container-low hover:border-outline'
             }`}
           >
             <Radio className="w-4 h-4" aria-hidden="true" />
@@ -127,10 +176,14 @@ export const LiveTrackingPage: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={refreshBusPositions}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low transition-colors"
+            onClick={handleRefreshLocation}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low hover:border-outline active:scale-[0.97] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-70"
           >
-            <RefreshCw className="w-4 h-4 text-primary" aria-hidden="true" />
+            <RefreshCw
+              className={`w-4 h-4 text-primary ${isRefreshing ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            />
             <span>Refresh Location</span>
           </button>
         </div>
@@ -150,15 +203,19 @@ export const LiveTrackingPage: React.FC = () => {
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
             >
               <svg viewBox="0 0 1000 600" className="w-full h-full object-cover">
-                <rect width="1000" height="600" fill="#F8FAFC" />
+                <rect
+                  width="1000"
+                  height="600"
+                  fill={preferences.darkMode ? '#0F172A' : '#F8FAFC'}
+                />
                 <rect
                   x="70"
                   y="60"
                   width="180"
                   height="130"
                   rx="8"
-                  fill="#ECFDF5"
-                  stroke="#D1FAE5"
+                  fill={preferences.darkMode ? '#0D2922' : '#ECFDF5'}
+                  stroke={preferences.darkMode ? '#14533D' : '#D1FAE5'}
                 />
                 <rect
                   x="730"
@@ -166,10 +223,10 @@ export const LiveTrackingPage: React.FC = () => {
                   width="200"
                   height="150"
                   rx="8"
-                  fill="#EFF6FF"
-                  stroke="#DBEAFE"
+                  fill={preferences.darkMode ? '#12223A' : '#EFF6FF'}
+                  stroke={preferences.darkMode ? '#1E3A5F' : '#DBEAFE'}
                 />
-                <g stroke="#E2E8F0" strokeWidth="6" fill="none">
+                <g stroke={preferences.darkMode ? '#1E293B' : '#E2E8F0'} strokeWidth="6" fill="none">
                   <path d="M0 120 H1000" />
                   <path d="M0 290 H1000" />
                   <path d="M0 460 H1000" />
@@ -219,7 +276,7 @@ export const LiveTrackingPage: React.FC = () => {
 
               {/* Dynamic Bus Markers */}
               <div className="absolute inset-0">
-                {buses.map((b) => {
+                {liveBuses.map((b) => {
                   const isSelected = b.id === selectedBus?.id;
                   const bg =
                     b.status === 'Online'
@@ -235,7 +292,7 @@ export const LiveTrackingPage: React.FC = () => {
                       style={{ left: `${b.x}%`, top: `${b.y}%` }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full ${bg} ${
                         isSelected ? 'ring-4 ring-primary/30 scale-110 z-20' : 'z-10'
-                      } border-2 border-surface shadow-md flex items-center gap-1 font-label text-label-sm whitespace-nowrap transition-transform`}
+                      } border-2 border-surface shadow-md flex items-center gap-1 font-label text-label-sm whitespace-nowrap active:scale-[0.97] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                     >
                       <BusIcon className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{b.number}</span>
@@ -246,20 +303,24 @@ export const LiveTrackingPage: React.FC = () => {
             </div>
 
             {/* Map Controls */}
-            <div className="absolute top-3 right-3 z-20 flex flex-col gap-1.5 bg-surface border border-outline-variant rounded-lg p-1 shadow-md">
+            <div className="absolute top-3 right-3 z-20 flex flex-col gap-1 bg-surface border border-outline-variant rounded-lg p-1 shadow-md">
               <button
                 type="button"
+                disabled={zoom >= 2}
                 onClick={() => setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))}
                 aria-label="Zoom in"
-                className="p-2 rounded hover:bg-surface-container text-on-surface"
+                title="Zoom in"
+                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded hover:bg-surface-container text-on-surface active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:pointer-events-none"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
+                disabled={zoom <= 0.8}
                 onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.15).toFixed(2))))}
                 aria-label="Zoom out"
-                className="p-2 rounded hover:bg-surface-container text-on-surface"
+                title="Zoom out"
+                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded hover:bg-surface-container text-on-surface active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:pointer-events-none"
               >
                 <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -267,15 +328,18 @@ export const LiveTrackingPage: React.FC = () => {
                 type="button"
                 onClick={handleResetView}
                 aria-label="Reset map view"
-                className="p-2 rounded hover:bg-surface-container text-on-surface"
+                title="Reset view"
+                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded hover:bg-surface-container text-on-surface active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <LocateFixed className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsFullscreen((v) => !v)}
-                aria-label="Full-screen mode"
-                className="p-2 rounded hover:bg-surface-container text-on-surface"
+                aria-label={isFullscreen ? 'Exit full-screen mode' : 'Full-screen mode'}
+                aria-pressed={isFullscreen}
+                title={isFullscreen ? 'Exit full-screen' : 'Full-screen'}
+                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded hover:bg-surface-container text-on-surface active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {isFullscreen ? (
                   <Minimize2 className="w-4 h-4" aria-hidden="true" />
@@ -344,16 +408,10 @@ export const LiveTrackingPage: React.FC = () => {
                   <span className="text-on-surface-variant block">Current Location</span>
                   <strong className="text-on-surface">{selectedInfo.bus.location}</strong>
                 </div>
-                <div>
+                <div className="col-span-2">
                   <span className="text-on-surface-variant block">Last Ping</span>
                   <strong className="text-on-surface tabular-nums">
                     {selectedInfo.bus.lastPing}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-on-surface-variant block">Device ID</span>
-                  <strong className="font-mono text-mono-sm text-on-surface">
-                    {selectedInfo.bus.device}
                   </strong>
                 </div>
               </div>
@@ -383,8 +441,8 @@ export const LiveTrackingPage: React.FC = () => {
               <h2 className="font-title text-title-sm text-on-surface">Fleet List</h2>
               <span className="font-label text-label-sm text-on-surface-variant">Select a bus</span>
             </div>
-            <div className="p-gutter-md grid grid-cols-3 gap-4 place-items-center flex-1 content-start">
-              {buses.map((b) => {
+            <div className="p-gutter-md grid grid-cols-5 gap-2.5 place-items-center flex-1 content-start">
+              {liveBuses.map((b) => {
                 const num = b.number.replace(/^Bus\s+/i, '');
                 const isSelected = b.id === selectedBus?.id;
                 const isOnline = b.status === 'Online';
@@ -405,11 +463,12 @@ export const LiveTrackingPage: React.FC = () => {
                     onClick={() => selectBus(b.id, true)}
                     title={`${b.number} (${b.status})`}
                     aria-label={`${b.number} (${b.status})`}
-                    className={`relative w-14 h-14 rounded-full flex items-center justify-center font-title text-title-md tabular-nums transition-all ${circleCls}`}
+                    aria-pressed={isSelected}
+                    className={`relative w-11 h-11 rounded-full flex items-center justify-center font-title text-title-sm tabular-nums active:scale-[0.97] transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${circleCls}`}
                   >
                     <span>{num}</span>
                     <span
-                      className={`absolute top-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-surface ${dot}`}
+                      className={`absolute top-0 right-0 w-3 h-3 rounded-full border-2 border-surface ${dot}`}
                     />
                   </button>
                 );

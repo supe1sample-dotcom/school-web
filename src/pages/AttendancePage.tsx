@@ -1,17 +1,116 @@
-import React, { useMemo, useState } from 'react';
+import React, { memo, useDeferredValue, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   CloudOff,
   RefreshCcw,
-  Users,
   Wifi,
   WifiOff,
   XCircle,
 } from 'lucide-react';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { FeatureLockedNotice } from '../components/FeatureLockedNotice';
+import { LongPressButton } from '../components/LongPressButton';
+import { MultiSelect } from '../components/MultiSelect';
+import { isFeaturePermissionActive } from '../store/featurePolicies';
 import { CURRENT_TRANSIT_DATE, useTransit } from '../store/TransitContext';
-import { AttendanceRecord } from '../types/transit';
+import { AttendanceRecord, AttendanceStatus } from '../types/transit';
 
 type SortAttKey = 'adm' | 'name' | 'grade' | 'bus';
+
+interface AttendanceRowProps {
+  record: AttendanceRecord;
+  dateFilter: string;
+  canMarkBoarded: boolean;
+  canMarkAbsent: boolean;
+  onMarkAttendance: (studentId: string, date: string, status: AttendanceStatus) => void;
+}
+
+const AttendanceRow = memo<AttendanceRowProps>(
+  ({ record: r, dateFilter, canMarkBoarded, canMarkAbsent, onMarkAttendance }) => {
+  const isPresent = r.status === 'Present (Boarded)';
+  const isAbsent = r.status === 'Absent';
+  const badgeCls = isPresent
+    ? 'bg-success-container text-on-success-container'
+    : isAbsent
+      ? 'bg-error-container text-on-error-container'
+      : 'bg-primary-container text-on-primary-container';
+
+  return (
+    <tr>
+      <td className="px-3 py-3 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
+        {r.adm}
+      </td>
+      <td className="px-3 py-3 font-title text-title-sm text-on-surface">{r.name}</td>
+      <td className="px-3 py-3 font-body text-body-md text-on-surface">{r.grade}</td>
+      <td className="px-3 py-3 font-body text-body-md text-on-surface">{r.section}</td>
+      <td className="px-3 py-3 font-body text-body-md text-on-surface whitespace-nowrap">
+        {r.bus}
+      </td>
+      <td className="px-3 py-3">
+        <div className="flex items-center gap-2">
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md whitespace-nowrap ${badgeCls}`}
+          >
+            {r.status}
+          </span>
+          {!r.synced && (
+            <span className="font-label text-label-sm text-warning whitespace-nowrap">
+              Queued
+            </span>
+          )}
+        </div>
+      </td>
+      <td className="px-3 py-3 font-body text-body-sm text-on-surface-variant tabular-nums whitespace-nowrap">
+        {r.time}
+      </td>
+      <td className="px-3 py-3 text-right whitespace-nowrap">
+        <div className="inline-flex items-center gap-1.5">
+          <LongPressButton
+            durationMs={2500}
+            disabled={!canMarkBoarded}
+            onLongPress={() => onMarkAttendance(r.studentId, dateFilter, 'Present (Boarded)')}
+            ariaLabel={`Hold 2.5s to mark ${r.name} Present`}
+            title={
+              canMarkBoarded
+                ? 'Hold for 2.5s to mark Present'
+                : 'Boarded marking or attendance editing is disabled by Feature Policy'
+            }
+            fillClassName="bg-success/25"
+            className={`min-h-11 sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded border font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              isPresent
+                ? 'border-success/40 bg-success-container text-on-success-container'
+                : 'border-outline-variant bg-surface text-on-surface-variant hover:border-success/50 hover:text-on-success-container'
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Present</span>
+          </LongPressButton>
+          <LongPressButton
+            durationMs={2500}
+            disabled={!canMarkAbsent}
+            onLongPress={() => onMarkAttendance(r.studentId, dateFilter, 'Absent')}
+            ariaLabel={`Hold 2.5s to mark ${r.name} Absent`}
+            title={
+              canMarkAbsent
+                ? 'Hold for 2.5s to mark Absent'
+                : 'Absent marking or attendance editing is disabled by Feature Policy'
+            }
+            fillClassName="bg-error/25"
+            className={`min-h-11 sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded border font-label text-label-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              isAbsent
+                ? 'border-error/40 bg-error-container text-on-error-container'
+                : 'border-outline-variant bg-surface text-on-surface-variant hover:border-error/50 hover:text-error'
+            }`}
+          >
+            <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Absent</span>
+          </LongPressButton>
+        </div>
+      </td>
+    </tr>
+  );
+});
+AttendanceRow.displayName = 'AttendanceRow';
 
 export const AttendancePage: React.FC = () => {
   const {
@@ -19,6 +118,7 @@ export const AttendancePage: React.FC = () => {
     students,
     buses,
     preferences,
+    featurePolicies,
     updatePreferences,
     isEffectivelyOffline,
     offlineAttendanceQueue,
@@ -27,10 +127,46 @@ export const AttendancePage: React.FC = () => {
     addToast,
   } = useTransit();
 
+  const canMarkBoarded =
+    isFeaturePermissionActive(
+      featurePolicies,
+      'attendance',
+      'markBoarded',
+      'schoolDashboard'
+    ) &&
+    isFeaturePermissionActive(
+      featurePolicies,
+      'attendance',
+      'editAttendance',
+      'schoolDashboard'
+    );
+  const canMarkAbsent =
+    isFeaturePermissionActive(
+      featurePolicies,
+      'attendance',
+      'markAbsent',
+      'schoolDashboard'
+    ) &&
+    isFeaturePermissionActive(
+      featurePolicies,
+      'attendance',
+      'editAttendance',
+      'schoolDashboard'
+    );
+  const canViewHistory = isFeaturePermissionActive(
+    featurePolicies,
+    'attendance',
+    'attendanceHistory',
+    'schoolDashboard'
+  );
+
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   const [dateFilter, setDateFilter] = useState(CURRENT_TRANSIT_DATE);
-  const [busFilter, setBusFilter] = useState('');
-  const [classFilter, setClassFilter] = useState('');
+  const effectiveDate = canViewHistory ? dateFilter : CURRENT_TRANSIT_DATE;
+  const [busFilters, setBusFilters] = useState<string[]>([]);
+  const [classFilters, setClassFilters] = useState<string[]>([]);
+  const [statusFilters, setStatusFilters] = useState<string[]>([]);
   const [sortKey, setSortKey] = useState<SortAttKey>('adm');
   const [sortAsc, setSortAsc] = useState(true);
   const [page, setPage] = useState(1);
@@ -38,14 +174,14 @@ export const AttendancePage: React.FC = () => {
 
   // Build effective records for the chosen date (include assigned students even if date had no explicit row yet)
   const dateRecords = useMemo<AttendanceRecord[]>(() => {
-    const existingForDate = attendance.filter((a) => a.date === dateFilter);
+    const existingForDate = attendance.filter((a) => a.date === effectiveDate);
     const byStudent = new Map(existingForDate.map((a) => [a.studentId, a]));
 
     const combined: AttendanceRecord[] = [...existingForDate];
     students.forEach((s) => {
       if (s.bus !== 'Unassigned' && !byStudent.has(s.id)) {
         combined.push({
-          id: `ATT-GEN-${dateFilter}-${s.id}`,
+          id: `ATT-GEN-${effectiveDate}-${s.id}`,
           school_id: s.school_id,
           studentId: s.id,
           adm: s.adm,
@@ -53,7 +189,7 @@ export const AttendancePage: React.FC = () => {
           grade: s.grade,
           section: s.section,
           bus: s.bus,
-          date: dateFilter,
+          date: effectiveDate,
           status: 'Yet to Board',
           time: '—',
           synced: true,
@@ -61,20 +197,21 @@ export const AttendancePage: React.FC = () => {
       }
     });
     return combined;
-  }, [attendance, students, dateFilter]);
+  }, [attendance, students, effectiveDate]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     const list = dateRecords.filter((r) => {
       const matchQ = !q || r.name.toLowerCase().includes(q) || r.adm.toLowerCase().includes(q);
-      const matchBus = !busFilter || r.bus === busFilter;
-      const matchCls = !classFilter || r.grade === classFilter;
-      return matchQ && matchBus && matchCls;
+      const matchBus = busFilters.length === 0 || busFilters.includes(r.bus);
+      const matchCls = classFilters.length === 0 || classFilters.includes(r.grade);
+      const matchSt = statusFilters.length === 0 || statusFilters.includes(r.status);
+      return matchQ && matchBus && matchCls && matchSt;
     });
     return [...list].sort((a, b) =>
       sortAsc ? a[sortKey].localeCompare(b[sortKey]) : b[sortKey].localeCompare(a[sortKey])
     );
-  }, [dateRecords, search, busFilter, classFilter, sortKey, sortAsc]);
+  }, [dateRecords, deferredSearch, busFilters, classFilters, statusFilters, sortKey, sortAsc]);
 
   const presentCount = useMemo(
     () => filtered.filter((r) => r.status === 'Present (Boarded)').length,
@@ -84,6 +221,22 @@ export const AttendancePage: React.FC = () => {
     () => filtered.filter((r) => r.status === 'Absent').length,
     [filtered]
   );
+  const yetToBoardCount = useMemo(
+    () => filtered.filter((r) => r.status === 'Yet to Board').length,
+    [filtered]
+  );
+
+  const attendanceChartData = useMemo(
+    () => [
+      { name: 'Present (Boarded)', value: presentCount, color: '#157F3D' },
+      { name: 'Yet to Board', value: yetToBoardCount, color: '#1E6FA8' },
+      { name: 'Absent', value: absentCount, color: '#DC2626' },
+    ],
+    [presentCount, yetToBoardCount, absentCount]
+  );
+
+  const pct = (part: number, total: number) =>
+    total === 0 ? '0%' : `${((part / total) * 100).toFixed(1).replace(/\.0$/, '')}%`;
 
   const maxPage = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(page, maxPage);
@@ -100,8 +253,9 @@ export const AttendancePage: React.FC = () => {
 
   const handleReset = () => {
     setSearch('');
-    setBusFilter('');
-    setClassFilter('');
+    setBusFilters([]);
+    setClassFilters([]);
+    setStatusFilters([]);
     setDateFilter(CURRENT_TRANSIT_DATE);
     setPage(1);
     addToast('Attendance filters reset', 'info');
@@ -134,10 +288,11 @@ export const AttendancePage: React.FC = () => {
           <button
             type="button"
             onClick={toggleOfflineSim}
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded border font-label text-label-md transition-colors ${
+            aria-pressed={isEffectivelyOffline}
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded border font-label text-label-md active:scale-[0.97] transition-[background-color,border-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               isEffectivelyOffline
-                ? 'bg-warning-container border-warning/30 text-on-warning-container'
-                : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container-low'
+                ? 'bg-warning-container border-warning/30 text-on-warning-container hover:bg-warning-container/80'
+                : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container-low hover:border-outline'
             }`}
           >
             {isEffectivelyOffline ? (
@@ -152,7 +307,7 @@ export const AttendancePage: React.FC = () => {
             <button
               type="button"
               onClick={syncOfflineAttendance}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-navy active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <RefreshCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Sync Queued ({offlineAttendanceQueue.length})</span>
@@ -175,48 +330,119 @@ export const AttendancePage: React.FC = () => {
         </div>
       </section>
 
-      {/* B. Summary Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
-        <article className="bg-surface border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between">
-          <div>
-            <span className="font-label text-label-md text-on-surface-variant">Total Students</span>
-            <p className="font-headline text-headline-md text-on-surface tabular-nums mt-0.5">
-              {filtered.length}
-            </p>
+      {(!canViewHistory || !canMarkBoarded || !canMarkAbsent) && (
+        <FeatureLockedNotice
+          compact
+          title="Partial Attendance Policy Active"
+          description={
+            !canViewHistory
+              ? 'Historical attendance browsing is restricted to the active transit date; restricted status actions are disabled.'
+              : 'Some attendance marking or editing permissions are currently disabled.'
+          }
+          policyLabel="Attendance Management"
+        />
+      )}
+
+      {/* B. Attendance Summary Pie Chart */}
+      <section aria-label="Attendance Breakdown Chart">
+        <article className="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col sm:flex-row items-center gap-6">
+          <div className="relative w-40 h-40 shrink-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={attendanceChartData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={44}
+                  outerRadius={66}
+                  paddingAngle={2}
+                  strokeWidth={0}
+                >
+                  {attendanceChartData.map((entry) => (
+                    <Cell key={entry.name} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value, name) => [`${value ?? 0} students`, String(name ?? '')]}
+                  contentStyle={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderRadius: '8px',
+                    border: '1px solid var(--color-outline-variant)',
+                    color: 'var(--color-on-surface)',
+                    fontSize: '12px',
+                  }}
+                  itemStyle={{ color: 'var(--color-on-surface)' }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span className="font-headline text-headline-md text-on-surface tabular-nums leading-none">
+                {filtered.length}
+              </span>
+              <span className="font-label text-label-sm text-on-surface-variant mt-0.5">
+                Students
+              </span>
+            </div>
           </div>
-          <div className="w-9 h-9 rounded bg-primary-container text-primary flex items-center justify-center">
-            <Users className="w-4 h-4" aria-hidden="true" />
-          </div>
-        </article>
-        <article className="bg-surface border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between">
-          <div>
-            <span className="font-label text-label-md text-on-surface-variant">
-              Present / Boarded
-            </span>
-            <p className="font-headline text-headline-md text-on-success-container tabular-nums mt-0.5">
-              {presentCount}
-            </p>
-          </div>
-          <div className="w-9 h-9 rounded bg-success-container text-on-success-container flex items-center justify-center">
-            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-          </div>
-        </article>
-        <article className="bg-surface border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between">
-          <div>
-            <span className="font-label text-label-md text-on-surface-variant">Absent</span>
-            <p className="font-headline text-headline-md text-on-error-container tabular-nums mt-0.5">
-              {absentCount}
-            </p>
-          </div>
-          <div className="w-9 h-9 rounded bg-error-container text-on-error-container flex items-center justify-center">
-            <XCircle className="w-4 h-4" aria-hidden="true" />
+
+          <div className="flex-1 w-full flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-title text-title-md text-on-surface">
+                  Daily Boarding Breakdown
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  Attendance overview for {effectiveDate} ({filtered.length} filtered students)
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-body-sm pt-1">
+              <div className="flex items-center justify-between px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant">
+                <span className="inline-flex items-center gap-2 text-on-surface">
+                  <span className="w-2.5 h-2.5 rounded-full bg-success" />
+                  Present
+                </span>
+                <span className="font-title text-title-sm text-on-surface tabular-nums">
+                  {presentCount}{' '}
+                  <span className="text-on-surface-variant font-body">
+                    ({pct(presentCount, filtered.length)})
+                  </span>
+                </span>
+              </div>
+              <div className="flex items-center justify-between px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant">
+                <span className="inline-flex items-center gap-2 text-on-surface">
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary" />
+                  Yet to Board
+                </span>
+                <span className="font-title text-title-sm text-on-surface tabular-nums">
+                  {yetToBoardCount}{' '}
+                  <span className="text-on-surface-variant font-body">
+                    ({pct(yetToBoardCount, filtered.length)})
+                  </span>
+                </span>
+              </div>
+              <div className="flex items-center justify-between px-3 py-2 rounded-md bg-surface-container-low border border-outline-variant">
+                <span className="inline-flex items-center gap-2 text-on-surface">
+                  <span className="w-2.5 h-2.5 rounded-full bg-error" />
+                  Absent
+                </span>
+                <span className="font-title text-title-sm text-on-surface tabular-nums">
+                  {absentCount}{' '}
+                  <span className="text-on-surface-variant font-body">
+                    ({pct(absentCount, filtered.length)})
+                  </span>
+                </span>
+              </div>
+            </div>
           </div>
         </article>
       </section>
 
       {/* C. Filters */}
       <section className="bg-surface border border-outline-variant rounded-lg p-gutter-md">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div>
             <label
               htmlFor="att-search"
@@ -233,7 +459,7 @@ export const AttendancePage: React.FC = () => {
                 setPage(1);
               }}
               placeholder="Name or ID..."
-              className="w-full rounded border border-outline-variant px-3 py-2 text-body-md"
+              className="w-full rounded border border-outline-variant px-3 py-2 text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
           </div>
           <div>
@@ -246,12 +472,18 @@ export const AttendancePage: React.FC = () => {
             <input
               id="att-date"
               type="date"
-              value={dateFilter}
+              disabled={!canViewHistory}
+              title={
+                canViewHistory
+                  ? 'Filter attendance by date'
+                  : 'Attendance History Access is disabled in Feature Management'
+              }
+              value={effectiveDate}
               onChange={(e) => {
                 setDateFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded border border-outline-variant px-3 py-2 text-body-md"
+              className="w-full rounded border border-outline-variant px-3 py-2 text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 disabled:bg-surface-container-low"
             />
           </div>
           <div>
@@ -261,22 +493,16 @@ export const AttendancePage: React.FC = () => {
             >
               Bus Number
             </label>
-            <select
+            <MultiSelect
               id="att-bus"
-              value={busFilter}
-              onChange={(e) => {
-                setBusFilter(e.target.value);
+              options={buses.map((b) => b.number)}
+              selected={busFilters}
+              onChange={(next) => {
+                setBusFilters(next);
                 setPage(1);
               }}
-              className="w-full rounded border border-outline-variant px-3 py-2 text-body-md bg-surface"
-            >
-              <option value="">All Buses</option>
-              {buses.map((b) => (
-                <option key={b.id} value={b.number}>
-                  {b.number}
-                </option>
-              ))}
-            </select>
+              placeholder="All Buses"
+            />
           </div>
           <div>
             <label
@@ -285,28 +511,43 @@ export const AttendancePage: React.FC = () => {
             >
               Class
             </label>
-            <select
+            <MultiSelect
               id="att-class"
-              value={classFilter}
-              onChange={(e) => {
-                setClassFilter(e.target.value);
+              options={['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'].map((g) => ({
+                value: g,
+                label: g,
+              }))}
+              selected={classFilters}
+              onChange={(next) => {
+                setClassFilters(next);
                 setPage(1);
               }}
-              className="w-full rounded border border-outline-variant px-3 py-2 text-body-md bg-surface"
+              placeholder="All Classes"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="att-status"
+              className="block font-label text-label-md text-on-surface-variant mb-1"
             >
-              <option value="">All Classes</option>
-              {['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'].map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
+              Status
+            </label>
+            <MultiSelect
+              id="att-status"
+              options={['Present (Boarded)', 'Yet to Board', 'Absent']}
+              selected={statusFilters}
+              onChange={(next) => {
+                setStatusFilters(next);
+                setPage(1);
+              }}
+              placeholder="All Statuses"
+            />
           </div>
           <div>
             <button
               type="button"
               onClick={handleReset}
-              className="w-full px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low"
+              className="w-full px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low hover:border-outline active:scale-[0.97] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Reset Filters
             </button>
@@ -316,30 +557,45 @@ export const AttendancePage: React.FC = () => {
 
       {/* D. Attendance Table */}
       <section className="bg-surface border border-outline-variant rounded-lg overflow-hidden flex flex-col">
-        <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
+        <div className="overflow-auto max-h-[65vh]">
           <table className="w-full text-left border-collapse min-w-[780px]">
-            <thead className="bg-surface-container-low border-b border-outline-variant sticky top-0 z-10">
+            <thead className="sticky top-0 z-10 bg-surface-container-low border-b border-outline-variant shadow-[inset_0_-1px_0_var(--color-outline-variant)]">
               <tr>
                 <th
                   scope="col"
-                  onClick={() => handleSort('adm')}
-                  className="px-3 py-3 font-label text-label-md text-on-surface-variant cursor-pointer whitespace-nowrap"
+                  className="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"
                 >
-                  Admission No.
+                  <button
+                    type="button"
+                    onClick={() => handleSort('adm')}
+                    className="inline-flex items-center gap-1 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer"
+                  >
+                    Admission No.
+                  </button>
                 </th>
                 <th
                   scope="col"
-                  onClick={() => handleSort('name')}
-                  className="px-3 py-3 font-label text-label-md text-on-surface-variant cursor-pointer whitespace-nowrap"
+                  className="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"
                 >
-                  Student Name
+                  <button
+                    type="button"
+                    onClick={() => handleSort('name')}
+                    className="inline-flex items-center gap-1 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer"
+                  >
+                    Student Name
+                  </button>
                 </th>
                 <th
                   scope="col"
-                  onClick={() => handleSort('grade')}
-                  className="px-3 py-3 font-label text-label-md text-on-surface-variant cursor-pointer whitespace-nowrap"
+                  className="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"
                 >
-                  Class
+                  <button
+                    type="button"
+                    onClick={() => handleSort('grade')}
+                    className="inline-flex items-center gap-1 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer"
+                  >
+                    Class
+                  </button>
                 </th>
                 <th
                   scope="col"
@@ -349,10 +605,15 @@ export const AttendancePage: React.FC = () => {
                 </th>
                 <th
                   scope="col"
-                  onClick={() => handleSort('bus')}
-                  className="px-3 py-3 font-label text-label-md text-on-surface-variant cursor-pointer whitespace-nowrap"
+                  className="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap"
                 >
-                  Bus Number
+                  <button
+                    type="button"
+                    onClick={() => handleSort('bus')}
+                    className="inline-flex items-center gap-1 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer"
+                  >
+                    Bus Number
+                  </button>
                 </th>
                 <th
                   scope="col"
@@ -374,7 +635,7 @@ export const AttendancePage: React.FC = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-outline-variant">
+            <tbody className="divide-y divide-outline-variant select-none">
               {pageRows.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-3 py-8 text-center text-body-md text-on-surface-variant">
@@ -382,84 +643,16 @@ export const AttendancePage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                pageRows.map((r) => {
-                  const isPresent = r.status === 'Present (Boarded)';
-                  const isAbsent = r.status === 'Absent';
-                  const badgeCls = isPresent
-                    ? 'bg-success-container text-on-success-container'
-                    : isAbsent
-                      ? 'bg-error-container text-on-error-container'
-                      : 'bg-primary-container text-on-primary-container';
-
-                  return (
-                    <tr key={r.id} className="hover:bg-surface-container-low transition-colors">
-                      <td className="px-3 py-3 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
-                        {r.adm}
-                      </td>
-                      <td className="px-3 py-3 font-title text-title-sm text-on-surface">
-                        {r.name}
-                      </td>
-                      <td className="px-3 py-3 font-body text-body-md text-on-surface">
-                        {r.grade}
-                      </td>
-                      <td className="px-3 py-3 font-body text-body-md text-on-surface">
-                        {r.section}
-                      </td>
-                      <td className="px-3 py-3 font-body text-body-md text-on-surface whitespace-nowrap">
-                        {r.bus}
-                      </td>
-                      <td className="px-3 py-3">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md whitespace-nowrap ${badgeCls}`}
-                          >
-                            {r.status}
-                          </span>
-                          {!r.synced && (
-                            <span className="font-label text-label-sm text-warning whitespace-nowrap">
-                              Queued
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-3 py-3 font-body text-body-sm text-on-surface-variant tabular-nums whitespace-nowrap">
-                        {r.time}
-                      </td>
-                      <td className="px-3 py-3 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              markAttendance(r.studentId, dateFilter, 'Present (Boarded)')
-                            }
-                            aria-label={`Mark ${r.name} Present`}
-                            title="Mark Present"
-                            className={`p-1.5 rounded ${
-                              isPresent
-                                ? 'bg-success-container text-on-success-container'
-                                : 'text-on-surface-variant hover:bg-success-container hover:text-on-success-container'
-                            }`}
-                          >
-                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => markAttendance(r.studentId, dateFilter, 'Absent')}
-                            aria-label={`Mark ${r.name} Absent`}
-                            title="Mark Absent"
-                            className={`p-1.5 rounded ${
-                              isAbsent
-                                ? 'bg-error-container text-on-error-container'
-                                : 'text-on-surface-variant hover:bg-error-container hover:text-on-error-container'
-                            }`}
-                          >
-                            <XCircle className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
+                pageRows.map((r) => (
+                  <AttendanceRow
+                    key={r.id}
+                    record={r}
+                    dateFilter={effectiveDate}
+                    canMarkBoarded={canMarkBoarded}
+                    canMarkAbsent={canMarkAbsent}
+                    onMarkAttendance={markAttendance}
+                  />
+                ))
               )}
             </tbody>
           </table>
@@ -479,7 +672,7 @@ export const AttendancePage: React.FC = () => {
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded border border-outline-variant bg-surface text-label-md text-on-surface disabled:bg-surface-container disabled:text-on-surface-variant disabled:cursor-not-allowed"
+              className="px-3 py-1.5 rounded border border-outline-variant bg-surface text-label-md text-on-surface hover:bg-surface-container active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:bg-surface-container disabled:text-on-surface-variant disabled:cursor-not-allowed"
             >
               Previous
             </button>
@@ -487,7 +680,7 @@ export const AttendancePage: React.FC = () => {
               type="button"
               disabled={safePage >= maxPage}
               onClick={() => setPage((p) => Math.min(maxPage, p + 1))}
-              className="px-3 py-1.5 rounded border border-outline-variant bg-surface text-label-md text-on-surface disabled:bg-surface-container disabled:text-on-surface-variant disabled:cursor-not-allowed"
+              className="px-3 py-1.5 rounded border border-outline-variant bg-surface text-label-md text-on-surface hover:bg-surface-container active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:bg-surface-container disabled:text-on-surface-variant disabled:cursor-not-allowed"
             >
               Next
             </button>

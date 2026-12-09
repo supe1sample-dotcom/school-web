@@ -1,19 +1,101 @@
-import React, { useEffect, useState } from 'react';
-import { Eye, Lock, Map as MapIcon, MapPin, School } from 'lucide-react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Lock, Map as MapIcon, MapPin, School, Search } from 'lucide-react';
 import { Modal } from '../components/Modal';
+import { MultiSelect } from '../components/MultiSelect';
 import { useTransit } from '../store/TransitContext';
 import { RouteInfo } from '../types/transit';
+
+const BUS_CIRCLE_STYLES: Record<string, string> = {
+  'Bus 01':
+    'bg-blue-100 text-blue-800 border border-blue-300 dark:bg-blue-950 dark:text-blue-200 dark:border-blue-700',
+  'Bus 02':
+    'bg-teal-100 text-teal-800 border border-teal-300 dark:bg-teal-950 dark:text-teal-200 dark:border-teal-700',
+  'Bus 03':
+    'bg-emerald-100 text-emerald-800 border border-emerald-300 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-700',
+  'Bus 04':
+    'bg-violet-100 text-violet-800 border border-violet-300 dark:bg-violet-950 dark:text-violet-200 dark:border-violet-700',
+  'Bus 05':
+    'bg-amber-100 text-amber-800 border border-amber-300 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-700',
+  'Bus 06':
+    'bg-indigo-100 text-indigo-800 border border-indigo-300 dark:bg-indigo-950 dark:text-indigo-200 dark:border-indigo-700',
+  'Bus 07':
+    'bg-orange-100 text-orange-800 border border-orange-300 dark:bg-orange-950 dark:text-orange-200 dark:border-orange-700',
+  'Bus 08':
+    'bg-rose-100 text-rose-800 border border-rose-300 dark:bg-rose-950 dark:text-rose-200 dark:border-rose-700',
+};
+
+interface RouteRowProps {
+  route: RouteInfo;
+  onSelect: (r: RouteInfo) => void;
+}
+
+const RouteRow = React.memo<RouteRowProps>(({ route: r, onSelect }) => {
+  const busNum = r.bus.replace(/\D+/g, '') || r.bus;
+  const circleCls =
+    BUS_CIRCLE_STYLES[r.bus] ||
+    'bg-surface-container text-on-surface border border-outline-variant';
+
+  return (
+    <tr
+      tabIndex={0}
+      onClick={() => onSelect(r)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(r);
+        }
+      }}
+      className="table-row-hover hover:bg-surface-container-low cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+    >
+      <td className="px-4 py-3.5">
+        <span
+          title={r.bus}
+          className={`w-8 h-8 rounded-full inline-flex items-center justify-center font-label text-label-md font-semibold tabular-nums ${circleCls}`}
+        >
+          {busNum}
+        </span>
+      </td>
+      <td className="px-4 py-3.5 font-title text-title-sm text-on-surface">{r.name}</td>
+      <td className="px-4 py-3.5 text-on-surface">{r.type}</td>
+      <td className="px-4 py-3.5 text-on-surface-variant">{r.assignedTrips}</td>
+      <td className="px-4 py-3.5 tabular-nums">{r.stops.length} stops</td>
+      <td className="px-4 py-3.5 tabular-nums">{r.distanceKm.toFixed(1)} km</td>
+      <td className="px-4 py-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          onClick={() => onSelect(r)}
+          title="View Route Map & Stops"
+          aria-label={`View map for ${r.name}`}
+          className="min-h-11 sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface text-primary hover:bg-primary-container hover:border-primary/40 font-label text-label-md active:scale-[0.97] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <MapIcon className="w-4 h-4" aria-hidden="true" />
+          <span>View Map</span>
+        </button>
+      </td>
+    </tr>
+  );
+});
+RouteRow.displayName = 'RouteRow';
 
 export const RoutesPage: React.FC = () => {
   const {
     routes,
+    buses,
     schoolProfile,
+    preferences,
     selectedRouteIdForNav,
     setSelectedRouteIdForNav,
+    routeFilterForNav,
+    setRouteFilterForNav,
     navigate,
+    addToast,
   } = useTransit();
 
   const [selectedRoute, setSelectedRoute] = useState<RouteInfo | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [busFilters, setBusFilters] = useState<string[]>([]);
+  const [typeFilters, setTypeFilters] = useState<string[]>([]);
 
   useEffect(() => {
     if (selectedRouteIdForNav) {
@@ -22,6 +104,53 @@ export const RoutesPage: React.FC = () => {
       setSelectedRouteIdForNav(null);
     }
   }, [selectedRouteIdForNav, routes, setSelectedRouteIdForNav]);
+
+  useEffect(() => {
+    if (routeFilterForNav) {
+      setBusFilters(routeFilterForNav.bus ? [routeFilterForNav.bus] : []);
+      setSearchQuery(routeFilterForNav.search ?? '');
+      setTypeFilters([]);
+      setRouteFilterForNav(null);
+    }
+  }, [routeFilterForNav, setRouteFilterForNav]);
+
+  const busOptions = useMemo(
+    () => Array.from(new Set([...buses.map((b) => b.number), ...routes.map((r) => r.bus)])),
+    [buses, routes]
+  );
+
+  const typeOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(['Pickup & Drop', 'Pickup Only', 'Drop Only', ...routes.map((r) => r.type)])
+      ),
+    [routes]
+  );
+
+  const filteredRoutes = useMemo(() => {
+    const q = deferredSearchQuery.trim().toLowerCase();
+    return routes.filter((r) => {
+      const matchSearch =
+        !q ||
+        r.name.toLowerCase().includes(q) ||
+        r.bus.toLowerCase().includes(q) ||
+        r.stops.some((s) => s.name.toLowerCase().includes(q));
+      const matchBus = busFilters.length === 0 || busFilters.includes(r.bus);
+      const matchType = typeFilters.length === 0 || typeFilters.includes(r.type);
+      return matchSearch && matchBus && matchType;
+    });
+  }, [routes, deferredSearchQuery, busFilters, typeFilters]);
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setBusFilters([]);
+    setTypeFilters([]);
+    addToast('Route filters reset', 'info');
+  };
+
+  const handleSelectRoute = useCallback((r: RouteInfo) => {
+    setSelectedRoute(r);
+  }, []);
 
   return (
     <div className="p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-7xl w-full mx-auto">
@@ -40,19 +169,84 @@ export const RoutesPage: React.FC = () => {
         </span>
       </section>
 
+      {/* Filters */}
+      <section className="bg-surface border border-outline-variant rounded-xl p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div>
+          <label
+            htmlFor="route-search"
+            className="block font-label text-label-md text-on-surface-variant mb-1"
+          >
+            Search Route or Stop
+          </label>
+          <div className="relative">
+            <Search
+              className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+            />
+            <input
+              id="route-search"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Route, stop, or bus..."
+              className="w-full pl-9 pr-3 py-2 rounded border border-outline-variant text-body-sm text-on-surface transition-colors focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </div>
+        </div>
+        <div>
+          <label
+            htmlFor="route-filter-bus"
+            className="block font-label text-label-md text-on-surface-variant mb-1"
+          >
+            Bus Number
+          </label>
+          <MultiSelect
+            id="route-filter-bus"
+            options={busOptions}
+            selected={busFilters}
+            onChange={setBusFilters}
+            placeholder="All Buses"
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="route-filter-type"
+            className="block font-label text-label-md text-on-surface-variant mb-1"
+          >
+            Route Type
+          </label>
+          <MultiSelect
+            id="route-filter-type"
+            options={typeOptions}
+            selected={typeFilters}
+            onChange={setTypeFilters}
+            placeholder="All Types"
+          />
+        </div>
+        <div>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="w-full px-3.5 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container-low hover:border-outline font-label text-label-md text-on-surface active:scale-[0.97] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </section>
+
       {/* Routes Table (View Only — No Add/Edit/Delete) */}
       <section className="bg-surface border border-outline-variant rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-auto max-h-[65vh]">
           <table className="w-full text-left border-collapse min-w-[780px]">
-            <thead className="bg-surface-container-low border-b border-outline-variant">
+            <thead className="sticky top-0 z-10 bg-surface-container-low border-b border-outline-variant shadow-[inset_0_-1px_0_var(--color-outline-variant)]">
               <tr>
+                <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">
+                  Bus
+                </th>
                 <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">
                   Route Name
                 </th>
                 <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">Type</th>
-                <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">
-                  Bus Number
-                </th>
                 <th className="px-4 py-3 font-label text-label-md text-on-surface-variant">
                   Assigned Trips
                 </th>
@@ -63,53 +257,22 @@ export const RoutesPage: React.FC = () => {
                   Distance
                 </th>
                 <th className="px-4 py-3 font-label text-label-md text-on-surface-variant text-right">
-                  Inspect
+                  Map
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant text-body-sm">
-              {routes.map((r) => (
-                <tr
-                  key={r.id}
-                  onClick={() => setSelectedRoute(r)}
-                  className="hover:bg-surface-container-low cursor-pointer transition-colors"
-                >
-                  <td className="px-4 py-3.5 font-title text-title-sm text-on-surface">
-                    {r.name}
-                  </td>
-                  <td className="px-4 py-3.5 text-on-surface">{r.type}</td>
-                  <td className="px-4 py-3.5 font-mono text-mono-sm">{r.bus}</td>
-                  <td className="px-4 py-3.5 text-on-surface-variant">{r.assignedTrips}</td>
-                  <td className="px-4 py-3.5 tabular-nums">{r.stops.length} stops</td>
-                  <td className="px-4 py-3.5 tabular-nums">{r.distanceKm.toFixed(1)} km</td>
-                  <td
-                    className="px-4 py-3.5 text-right"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="inline-flex items-center justify-end gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedRoute(r)}
-                        title="View Route Map & Stops"
-                        aria-label={`View map for ${r.name}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-primary hover:bg-primary-container font-label text-label-md transition-colors"
-                      >
-                        <MapIcon className="w-4 h-4" aria-hidden="true" />
-                        <span>View Map</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedRoute(r)}
-                        title="View Details"
-                        aria-label={`View stops for ${r.name}`}
-                        className="p-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-primary"
-                      >
-                        <Eye className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
+              {filteredRoutes.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-8 text-center text-on-surface-variant">
+                    No routes match the selected filters.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredRoutes.map((r) => (
+                  <RouteRow key={r.id} route={r} onSelect={handleSelectRoute} />
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -133,7 +296,7 @@ export const RoutesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedRoute(null)}
-              className="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg"
+              className="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Close
             </button>
@@ -143,7 +306,7 @@ export const RoutesPage: React.FC = () => {
                 setSelectedRoute(null);
                 navigate('live-tracking');
               }}
-              className="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg"
+              className="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-navy active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               Open Live Tracking
             </button>
@@ -155,8 +318,16 @@ export const RoutesPage: React.FC = () => {
             {/* SVG Route Map Preview */}
             <div className="relative h-60 rounded-lg border border-outline-variant bg-surface-container-low overflow-hidden">
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full">
-                <rect width="100" height="100" fill="#F8FAFC" />
-                <g stroke="#E2E8F0" strokeWidth="1.2" fill="none">
+                <rect
+                  width="100"
+                  height="100"
+                  fill={preferences.darkMode ? '#0F172A' : '#F8FAFC'}
+                />
+                <g
+                  stroke={preferences.darkMode ? '#1E293B' : '#E2E8F0'}
+                  strokeWidth="1.2"
+                  fill="none"
+                >
                   <path d="M0 22 H100" />
                   <path d="M0 49 H100" />
                   <path d="M0 78 H100" />

@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AccountPreferences,
   AdminProfile,
@@ -8,6 +16,8 @@ import {
   AuthState,
   Bus,
   Conductor,
+  FeatureCategoryId,
+  FeaturePolicyCategory,
   HistoricalAlert,
   OfflineAttendanceMutation,
   RouteInfo,
@@ -30,6 +40,14 @@ import {
   INITIAL_STUDENTS,
   INITIAL_TRIPS,
 } from './seedData';
+import {
+  applyQuickToggleCategory,
+  computeCategoryState,
+  FEATURE_STATE_LABELS,
+  INITIAL_FEATURE_POLICIES,
+  mergePersistedFeaturePolicies,
+} from './featurePolicies';
+import { TelemetryProvider, useBusTelemetry } from './TelemetryContext';
 
 const STORAGE_KEY = 'skoolpath_transit_store_v1';
 export const CURRENT_TRANSIT_DATE = '2026-12-08';
@@ -47,6 +65,7 @@ interface PersistedState {
   attendance: AttendanceRecord[];
   offlineAttendanceQueue: OfflineAttendanceMutation[];
   alerts: HistoricalAlert[];
+  featurePolicies: FeaturePolicyCategory[];
 }
 
 function getInitialPersistedState(): PersistedState {
@@ -58,15 +77,19 @@ function getInitialPersistedState(): PersistedState {
         auth: parsed.auth ?? INITIAL_AUTH,
         adminProfile: parsed.adminProfile ?? INITIAL_ADMIN_PROFILE,
         schoolProfile: parsed.schoolProfile ?? INITIAL_SCHOOL_PROFILE,
-        preferences: parsed.preferences ?? INITIAL_PREFERENCES,
+        preferences: { ...INITIAL_PREFERENCES, ...(parsed.preferences ?? {}) },
         buses: parsed.buses ?? INITIAL_BUSES,
         students: parsed.students ?? INITIAL_STUDENTS,
         conductors: parsed.conductors ?? INITIAL_CONDUCTORS,
-        trips: parsed.trips ?? INITIAL_TRIPS,
+        trips: (parsed.trips ?? INITIAL_TRIPS).map((t) => ({
+          ...t,
+          status: t.status === 'Active' ? 'Active' : 'Inactive',
+        })),
         routes: parsed.routes ?? INITIAL_ROUTES,
         attendance: parsed.attendance ?? INITIAL_ATTENDANCE,
         offlineAttendanceQueue: parsed.offlineAttendanceQueue ?? [],
         alerts: parsed.alerts ?? INITIAL_ALERTS,
+        featurePolicies: mergePersistedFeaturePolicies(parsed.featurePolicies),
       };
     }
   } catch {
@@ -85,6 +108,7 @@ function getInitialPersistedState(): PersistedState {
     attendance: INITIAL_ATTENDANCE,
     offlineAttendanceQueue: [],
     alerts: INITIAL_ALERTS,
+    featurePolicies: INITIAL_FEATURE_POLICIES,
   };
 }
 
@@ -101,17 +125,40 @@ const VALID_ROUTES: AppRoute[] = [
   'import-export-excel',
   'alerts',
   'settings',
+  'feature-management',
   'login',
   'forgot-password',
   'reset-password',
 ];
 
 function parseRouteFromHash(): AppRoute {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim() as AppRoute;
-  if (VALID_ROUTES.includes(raw)) {
-    return raw;
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  if (!raw) {
+    return 'dashboard';
   }
-  return 'dashboard';
+  if (VALID_ROUTES.includes(raw as AppRoute)) {
+    return raw as AppRoute;
+  }
+  return 'not-found';
+}
+
+function scrollToTopInstant() {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+}
+
+interface ToastStateContextValue {
+  toasts: ToastItem[];
+  dismissToast: (id: string) => void;
+}
+
+const ToastStateContext = createContext<ToastStateContextValue | null>(null);
+
+export function useToastState(): ToastStateContextValue {
+  const ctx = useContext(ToastStateContext);
+  if (!ctx) {
+    throw new Error('useToastState must be used within TransitProvider');
+  }
+  return ctx;
 }
 
 interface TransitContextValue {
@@ -121,6 +168,8 @@ interface TransitContextValue {
   setSelectedBusIdForNav: (id: string | null) => void;
   selectedRouteIdForNav: string | null;
   setSelectedRouteIdForNav: (id: string | null) => void;
+  routeFilterForNav: { bus?: string; search?: string } | null;
+  setRouteFilterForNav: (filter: { bus?: string; search?: string } | null) => void;
   auth: AuthState;
   adminProfile: AdminProfile;
   schoolProfile: SchoolProfile;
@@ -136,29 +185,51 @@ interface TransitContextValue {
   attendance: AttendanceRecord[];
   offlineAttendanceQueue: OfflineAttendanceMutation[];
   alerts: HistoricalAlert[];
-  toasts: ToastItem[];
   addToast: (message: string, variant?: ToastItem['variant']) => void;
   dismissToast: (id: string) => void;
   // Auth
-  login: (schoolCode: string, username: string, password: string, rememberMe: boolean) => { ok: boolean; error?: string };
+  login: (
+    schoolCode: string,
+    username: string,
+    password: string,
+    rememberMe: boolean
+  ) => { ok: boolean; error?: string };
   logout: () => void;
   // Students
-  saveStudent: (student: Omit<Student, 'id' | 'school_id'> & { id?: string }) => { ok: boolean; error?: string };
+  saveStudent: (
+    student: Omit<Student, 'id' | 'school_id'> & { id?: string }
+  ) => { ok: boolean; error?: string };
   deleteStudent: (id: string) => void;
-  importStudentsBatch: (rows: Omit<Student, 'id' | 'school_id'>[]) => { added: number; skipped: number };
+  importStudentsBatch: (
+    rows: Omit<Student, 'id' | 'school_id'>[]
+  ) => { added: number; skipped: number };
   // Buses
-  saveBus: (bus: Omit<Bus, 'id' | 'school_id' | 'x' | 'y' | 'telemetrySource' | 'lastPing' | 'location' | 'etaMinutes'> & { id?: string; status?: Bus['status'] }) => { ok: boolean; error?: string };
+  saveBus: (
+    bus: Omit<
+      Bus,
+      'id' | 'school_id' | 'x' | 'y' | 'telemetrySource' | 'lastPing' | 'location' | 'etaMinutes' | 'device'
+    > & { id?: string; status?: Bus['status']; device?: string }
+  ) => { ok: boolean; error?: string };
   deleteBus: (id: string) => { ok: boolean; error?: string };
-  refreshBusPositions: () => void;
   // Conductors
-  saveConductor: (conductor: Omit<Conductor, 'id' | 'school_id' | 'history' | 'status'> & { id?: string }) => { ok: boolean; error?: string };
+  saveConductor: (
+    conductor: Omit<Conductor, 'id' | 'school_id' | 'history' | 'status'> & { id?: string }
+  ) => { ok: boolean; error?: string };
   toggleConductorStatus: (id: string) => void;
   resetConductorPassword: (id: string) => void;
   // Trips
-  saveTrip: (trip: Omit<Trip, 'id' | 'school_id'> & { id?: string }) => { ok: boolean; error?: string };
+  saveTrip: (trip: Omit<Trip, 'id' | 'school_id'> & { id?: string }) => {
+    ok: boolean;
+    error?: string;
+  };
   // Attendance
   markAttendance: (studentId: string, date: string, status: AttendanceStatus) => void;
   syncOfflineAttendance: () => void;
+  // Feature Management
+  featurePolicies: FeaturePolicyCategory[];
+  updateFeatureCategory: (updated: FeaturePolicyCategory) => void;
+  toggleFeatureCategoryState: (categoryId: FeatureCategoryId, enableAll: boolean) => void;
+  resetFeaturePolicies: () => void;
   // Settings
   updateAdminProfile: (profile: Partial<AdminProfile>) => void;
   updateSchoolProfile: (school: Partial<SchoolProfile>) => void;
@@ -167,6 +238,19 @@ interface TransitContextValue {
 }
 
 const TransitContext = createContext<TransitContextValue | null>(null);
+
+const TelemetryBridge: React.FC<{ resetSignal: number }> = ({ resetSignal }) => {
+  const { resetTelemetry } = useBusTelemetry();
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    resetTelemetry();
+  }, [resetSignal, resetTelemetry]);
+  return null;
+};
 
 export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedState>(() => getInitialPersistedState());
@@ -180,7 +264,11 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
   const [selectedBusIdForNav, setSelectedBusIdForNav] = useState<string | null>(null);
   const [selectedRouteIdForNav, setSelectedRouteIdForNav] = useState<string | null>(null);
+  const [routeFilterForNav, setRouteFilterForNav] = useState<{ bus?: string; search?: string } | null>(
+    null
+  );
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [telemetryResetSignal, setTelemetryResetSignal] = useState(0);
   const [isBrowserOnline, setIsBrowserOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -190,10 +278,8 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const addToast = useCallback((message: string, variant: ToastItem['variant'] = 'success') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts((prev) => [...prev, { id, message, variant }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
+    const durationMs = variant === 'error' ? 6000 : 3000;
+    setToasts((prev) => [...prev, { id, message, variant, durationMs }]);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
@@ -209,19 +295,30 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [state]);
 
+  // Sync dark mode class on root html element
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', Boolean(state.preferences.darkMode));
+  }, [state.preferences.darkMode]);
+
   // Browser hash navigation sync (Back/Forward + refresh)
   const navigate = useCallback(
     (to: AppRoute) => {
-      if (!state.auth.isAuthenticated && to !== 'login' && to !== 'forgot-password' && to !== 'reset-password') {
+      if (
+        !state.auth.isAuthenticated &&
+        to !== 'login' &&
+        to !== 'forgot-password' &&
+        to !== 'reset-password'
+      ) {
         window.location.hash = '#/login';
         setRoute('login');
+        scrollToTopInstant();
         return;
       }
       if (window.location.hash !== `#/${to}`) {
         window.location.hash = `#/${to}`;
       }
       setRoute(to);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTopInstant();
     },
     [state.auth.isAuthenticated]
   );
@@ -229,11 +326,16 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     const handleHashChange = () => {
       const next = parseRouteFromHash();
-      if (!state.auth.isAuthenticated && next !== 'forgot-password' && next !== 'reset-password') {
+      if (
+        !state.auth.isAuthenticated &&
+        next !== 'forgot-password' &&
+        next !== 'reset-password'
+      ) {
         setRoute('login');
       } else {
         setRoute(next);
       }
+      scrollToTopInstant();
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -263,7 +365,10 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const updatedAttendance = [...prev.attendance];
       for (const mut of prev.offlineAttendanceQueue) {
         const idx = updatedAttendance.findIndex(
-          (a) => a.studentId === mut.studentId && a.date === mut.date && a.school_id === mut.school_id
+          (a) =>
+            a.studentId === mut.studentId &&
+            a.date === mut.date &&
+            a.school_id === mut.school_id
         );
         if (idx >= 0) {
           updatedAttendance[idx] = {
@@ -300,38 +405,6 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       addToast(`Synchronized ${count} offline attendance record(s)`, 'success');
     }
   }, [isEffectivelyOffline, state.offlineAttendanceQueue.length, syncOfflineAttendance, addToast]);
-
-  // Continuous simulated telemetry & ETA updates when explicitly enabled
-  useEffect(() => {
-    if (!state.preferences.telemetryStreamEnabled) return;
-    const timer = setInterval(() => {
-      setState((prev) => ({
-        ...prev,
-        buses: prev.buses.map((b) => {
-          if (b.school_id !== prev.schoolProfile.school_id || b.status !== 'Online') return b;
-          const dx = (50 - b.x) * 0.04 + (Math.random() * 1.4 - 0.7);
-          const dy = (49 - b.y) * 0.04 + (Math.random() * 1.4 - 0.7);
-          const nextX = Math.min(88, Math.max(12, Number((b.x + dx).toFixed(1))));
-          const nextY = Math.min(86, Math.max(14, Number((b.y + dy).toFixed(1))));
-          const dist = Math.hypot(50 - nextX, 49 - nextY);
-          const nextEta = Math.max(1, Math.round(dist / 3.5));
-          return {
-            ...b,
-            x: nextX,
-            y: nextY,
-            etaMinutes: nextEta,
-            telemetrySource: 'Simulated Telemetry',
-            lastPing: new Date().toLocaleTimeString('en-US', {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: true,
-            }),
-          };
-        }),
-      }));
-    }, 3500);
-    return () => clearInterval(timer);
-  }, [state.preferences.telemetryStreamEnabled]);
 
   // Scoped selectors by active school_id
   const scopedBuses = useMemo(
@@ -389,6 +462,7 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }));
       window.location.hash = '#/dashboard';
       setRoute('dashboard');
+      scrollToTopInstant();
       addToast('Signed in to SkoolPath Admin Portal');
       return { ok: true };
     },
@@ -402,6 +476,7 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }));
     window.location.hash = '#/login';
     setRoute('login');
+    scrollToTopInstant();
     addToast('Signed out of Oakridge Admin Portal', 'info');
   }, [addToast]);
 
@@ -594,15 +669,18 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Bus CRUD
   const saveBus = useCallback(
     (
-      payload: Omit<Bus, 'id' | 'school_id' | 'x' | 'y' | 'telemetrySource' | 'lastPing' | 'location' | 'etaMinutes'> & {
+      payload: Omit<
+        Bus,
+        'id' | 'school_id' | 'x' | 'y' | 'telemetrySource' | 'lastPing' | 'location' | 'etaMinutes' | 'device'
+      > & {
         id?: string;
         status?: Bus['status'];
+        device?: string;
       }
     ) => {
       const number = payload.number.trim();
       const reg = payload.reg.trim();
-      const device = payload.device.trim();
-      if (!number || !reg || !device || payload.capacity < 1) {
+      if (!number || !reg || payload.capacity < 1) {
         return { ok: false, error: 'All required bus fields must be filled.' };
       }
       const dup = state.buses.find(
@@ -617,6 +695,7 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       if (payload.id) {
         const oldBus = state.buses.find((b) => b.id === payload.id);
+        const device = payload.device?.trim() || oldBus?.device || 'BUS-APP-AUTO';
         setState((prev) => ({
           ...prev,
           buses: prev.buses.map((b) =>
@@ -650,6 +729,7 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }));
         addToast(`Updated ${number}`);
       } else {
+        const device = payload.device?.trim() || `BUS-APP-${Date.now().toString().slice(-4)}`;
         const newBus: Bus = {
           id: `BUS-${Date.now().toString().slice(-4)}`,
           school_id: activeSchoolId,
@@ -704,34 +784,6 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
     },
     [state.buses, state.trips, activeSchoolId, addToast]
   );
-
-  const refreshBusPositions = useCallback(() => {
-    setState((prev) => ({
-      ...prev,
-      buses: prev.buses.map((b) => {
-        if (b.school_id !== activeSchoolId || b.status !== 'Online') return b;
-        const dx = (50 - b.x) * 0.06 + (Math.random() * 2.4 - 1.2);
-        const dy = (49 - b.y) * 0.06 + (Math.random() * 2.4 - 1.2);
-        const nextX = Math.min(88, Math.max(12, Number((b.x + dx).toFixed(1))));
-        const nextY = Math.min(86, Math.max(14, Number((b.y + dy).toFixed(1))));
-        const dist = Math.hypot(50 - nextX, 49 - nextY);
-        const nextEta = Math.max(1, Math.round(dist / 3.5));
-        return {
-          ...b,
-          x: nextX,
-          y: nextY,
-          etaMinutes: nextEta,
-          telemetrySource: 'Simulated Telemetry',
-          lastPing: new Date().toLocaleTimeString('en-US', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true,
-          }),
-        };
-      }),
-    }));
-    addToast('Telemetry positions refreshed');
-  }, [activeSchoolId, addToast]);
 
   // Conductors
   const saveConductor = useCallback(
@@ -908,7 +960,8 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const nextQueue = isEffectivelyOffline
           ? [
               ...prev.offlineAttendanceQueue.filter(
-                (q) => !(q.studentId === studentId && q.date === date && q.school_id === activeSchoolId)
+                (q) =>
+                  !(q.studentId === studentId && q.date === date && q.school_id === activeSchoolId)
               ),
               {
                 id: `OFF-${Date.now()}`,
@@ -931,10 +984,7 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       const stu = state.students.find((s) => s.id === studentId);
       if (isEffectivelyOffline) {
-        addToast(
-          `Saved ${stu?.name ?? 'student'} offline (queued for sync)`,
-          'warning'
-        );
+        addToast(`Saved ${stu?.name ?? 'student'} offline (queued for sync)`, 'warning');
       } else {
         addToast(`Marked ${stu?.name ?? 'student'} as ${status}`);
       }
@@ -947,12 +997,13 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
     (profile: Partial<AdminProfile>) => {
       setState((prev) => {
         const nextName = profile.name ?? prev.adminProfile.name;
-        const initials = nextName
-          .split(/\s+/)
-          .filter((w) => !w.endsWith('.'))
-          .slice(0, 2)
-          .map((w) => w[0]?.toUpperCase() ?? '')
-          .join('') || 'AD';
+        const initials =
+          nextName
+            .split(/\s+/)
+            .filter((w) => !w.endsWith('.'))
+            .slice(0, 2)
+            .map((w) => w[0]?.toUpperCase() ?? '')
+            .join('') || 'AD';
         return {
           ...prev,
           adminProfile: { ...prev.adminProfile, ...profile, initials },
@@ -974,15 +1025,63 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [addToast]
   );
 
-  const updatePreferences = useCallback(
-    (prefs: Partial<AccountPreferences>) => {
+  const updatePreferences = useCallback((prefs: Partial<AccountPreferences>) => {
+    setState((prev) => ({
+      ...prev,
+      preferences: { ...prev.preferences, ...prefs },
+    }));
+  }, []);
+
+  const updateFeatureCategory = useCallback(
+    (updated: FeaturePolicyCategory) => {
+      const normalized: FeaturePolicyCategory = {
+        ...updated,
+        permissions: updated.permissions.map((p) => (p.locked ? { ...p, enabled: true } : p)),
+        lastUpdated: new Date().toISOString(),
+        updatedBy: state.adminProfile.name,
+      };
+      const nextStateLabel = FEATURE_STATE_LABELS[computeCategoryState(normalized)];
       setState((prev) => ({
         ...prev,
-        preferences: { ...prev.preferences, ...prefs },
+        featurePolicies: prev.featurePolicies.map((cat) =>
+          cat.id === normalized.id ? normalized : cat
+        ),
       }));
+      addToast(`${normalized.name} saved (${nextStateLabel})`);
     },
-    []
+    [state.adminProfile.name, addToast]
   );
+
+  const toggleFeatureCategoryState = useCallback(
+    (categoryId: FeatureCategoryId, enableAll: boolean) => {
+      const target = state.featurePolicies.find((c) => c.id === categoryId);
+      if (!target) return;
+      const updated = applyQuickToggleCategory(target, enableAll, state.adminProfile.name);
+      const nextStateLabel = FEATURE_STATE_LABELS[computeCategoryState(updated)];
+      setState((prev) => ({
+        ...prev,
+        featurePolicies: prev.featurePolicies.map((cat) =>
+          cat.id === categoryId ? updated : cat
+        ),
+      }));
+      addToast(`${target.name} set to ${nextStateLabel}`, enableAll ? 'success' : 'warning');
+    },
+    [state.featurePolicies, state.adminProfile.name, addToast]
+  );
+
+  const resetFeaturePolicies = useCallback(() => {
+    const now = new Date().toISOString();
+    const restored = INITIAL_FEATURE_POLICIES.map((cat) => ({
+      ...cat,
+      lastUpdated: now,
+      updatedBy: state.adminProfile.name,
+    }));
+    setState((prev) => ({
+      ...prev,
+      featurePolicies: restored,
+    }));
+    addToast('All system feature policies restored to enabled defaults', 'info');
+  }, [state.adminProfile.name, addToast]);
 
   const resetDemoData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
@@ -999,56 +1098,129 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       attendance: INITIAL_ATTENDANCE,
       offlineAttendanceQueue: [],
       alerts: INITIAL_ALERTS,
+      featurePolicies: INITIAL_FEATURE_POLICIES,
     });
+    setTelemetryResetSignal((n) => n + 1);
     addToast('Demo data restored to default state', 'info');
   }, [addToast]);
 
-  const value: TransitContextValue = {
-    route,
-    navigate,
-    selectedBusIdForNav,
-    setSelectedBusIdForNav,
-    selectedRouteIdForNav,
-    setSelectedRouteIdForNav,
-    auth: state.auth,
-    adminProfile: state.adminProfile,
-    schoolProfile: state.schoolProfile,
-    preferences: state.preferences,
-    activeSchoolId,
-    isBrowserOnline,
-    isEffectivelyOffline,
-    buses: scopedBuses,
-    students: scopedStudents,
-    conductors: scopedConductors,
-    trips: scopedTrips,
-    routes: scopedRoutes,
-    attendance: scopedAttendance,
-    offlineAttendanceQueue: scopedOfflineQueue,
-    alerts: scopedAlerts,
-    toasts,
-    addToast,
-    dismissToast,
-    login,
-    logout,
-    saveStudent,
-    deleteStudent,
-    importStudentsBatch,
-    saveBus,
-    deleteBus,
-    refreshBusPositions,
-    saveConductor,
-    toggleConductorStatus,
-    resetConductorPassword,
-    saveTrip,
-    markAttendance,
-    syncOfflineAttendance,
-    updateAdminProfile,
-    updateSchoolProfile,
-    updatePreferences,
-    resetDemoData,
-  };
+  const toastStateValue = useMemo<ToastStateContextValue>(
+    () => ({
+      toasts,
+      dismissToast,
+    }),
+    [toasts, dismissToast]
+  );
 
-  return <TransitContext.Provider value={value}>{children}</TransitContext.Provider>;
+  const value = useMemo<TransitContextValue>(
+    () => ({
+      route,
+      navigate,
+      selectedBusIdForNav,
+      setSelectedBusIdForNav,
+      selectedRouteIdForNav,
+      setSelectedRouteIdForNav,
+      routeFilterForNav,
+      setRouteFilterForNav,
+      auth: state.auth,
+      adminProfile: state.adminProfile,
+      schoolProfile: state.schoolProfile,
+      preferences: state.preferences,
+      activeSchoolId,
+      isBrowserOnline,
+      isEffectivelyOffline,
+      buses: scopedBuses,
+      students: scopedStudents,
+      conductors: scopedConductors,
+      trips: scopedTrips,
+      routes: scopedRoutes,
+      attendance: scopedAttendance,
+      offlineAttendanceQueue: scopedOfflineQueue,
+      alerts: scopedAlerts,
+      featurePolicies: state.featurePolicies,
+      addToast,
+      dismissToast,
+      login,
+      logout,
+      saveStudent,
+      deleteStudent,
+      importStudentsBatch,
+      saveBus,
+      deleteBus,
+      saveConductor,
+      toggleConductorStatus,
+      resetConductorPassword,
+      saveTrip,
+      markAttendance,
+      syncOfflineAttendance,
+      updateFeatureCategory,
+      toggleFeatureCategoryState,
+      resetFeaturePolicies,
+      updateAdminProfile,
+      updateSchoolProfile,
+      updatePreferences,
+      resetDemoData,
+    }),
+    [
+      route,
+      navigate,
+      selectedBusIdForNav,
+      selectedRouteIdForNav,
+      routeFilterForNav,
+      state.auth,
+      state.adminProfile,
+      state.schoolProfile,
+      state.preferences,
+      state.featurePolicies,
+      activeSchoolId,
+      isBrowserOnline,
+      isEffectivelyOffline,
+      scopedBuses,
+      scopedStudents,
+      scopedConductors,
+      scopedTrips,
+      scopedRoutes,
+      scopedAttendance,
+      scopedOfflineQueue,
+      scopedAlerts,
+      addToast,
+      dismissToast,
+      login,
+      logout,
+      saveStudent,
+      deleteStudent,
+      importStudentsBatch,
+      saveBus,
+      deleteBus,
+      saveConductor,
+      toggleConductorStatus,
+      resetConductorPassword,
+      saveTrip,
+      markAttendance,
+      syncOfflineAttendance,
+      updateFeatureCategory,
+      toggleFeatureCategoryState,
+      resetFeaturePolicies,
+      updateAdminProfile,
+      updateSchoolProfile,
+      updatePreferences,
+      resetDemoData,
+    ]
+  );
+
+  return (
+    <TransitContext.Provider value={value}>
+      <TelemetryProvider
+        buses={state.buses}
+        activeSchoolId={activeSchoolId}
+        telemetryStreamEnabled={state.preferences.telemetryStreamEnabled}
+        addToast={addToast}
+      >
+        <TelemetryBridge resetSignal={telemetryResetSignal} />
+        <ToastStateContext.Provider value={toastStateValue}>{children}</ToastStateContext.Provider>
+      </TelemetryProvider>
+    </TransitContext.Provider>
+  );
 };
 
 export function useTransit(): TransitContextValue {

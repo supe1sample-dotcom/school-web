@@ -11,13 +11,15 @@ export type AppRoute =
   | 'import-export-excel'
   | 'alerts'
   | 'settings'
+  | 'feature-management'
   | 'login'
   | 'forgot-password'
-  | 'reset-password';
+  | 'reset-password'
+  | 'not-found';
 
 export type BusStatus = 'Online' | 'Inactive' | 'Offline';
 export type TripType = 'Pickup' | 'Drop';
-export type TripStatus = 'Active' | 'Scheduled' | 'Completed' | 'Cancelled';
+export type TripStatus = 'Active' | 'Inactive';
 export type AttendanceStatus = 'Present (Boarded)' | 'Yet to Board' | 'Absent';
 export type AlertType =
   | 'GPS Problem'
@@ -156,6 +158,7 @@ export interface AccountPreferences {
   dailySyncSummary: boolean;
   telemetryStreamEnabled: boolean;
   simulateOfflineAttendance: boolean;
+  darkMode: boolean;
 }
 
 export interface AuthState {
@@ -169,4 +172,42 @@ export interface ToastItem {
   id: string;
   message: string;
   variant: 'success' | 'warning' | 'error' | 'info';
+  durationMs?: number;
 }
+
+export type TargetAppId = 'schoolDashboard' | 'busApp' | 'parentApp' | 'fleetManager';
+
+export type FeatureOperationalState = 'ENABLED' | 'PARTIALLY_ENABLED' | 'DISABLED';
+
+export type FeatureCategoryId =
+  | 'attendance'
+  | 'liveGps'
+  | 'eta'
+  | 'conductor'
+  | 'conductorCalling'
+  | 'parentApp'
+  | 'fleetManager'
+  | 'schoolDashboard';
+
+export interface FeaturePermissionItem {
+  key: string;
+  label: string;
+  description: string;
+  group: string;
+  enabled: boolean;
+  locked?: boolean;
+  lockReason?: string;
+}
+
+export interface FeaturePolicyCategory {
+  id: FeatureCategoryId;
+  name: string;
+  description: string;
+  affectedApps: TargetAppId[];
+  appPermissions: Partial<Record<TargetAppId, boolean>>;
+  permissions: FeaturePermissionItem[];
+  lastUpdated: string;
+  updatedBy: string;
+  sharedNote?: string;
+}
+

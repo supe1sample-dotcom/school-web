@@ -33,6 +33,7 @@ export const INITIAL_PREFERENCES: AccountPreferences = {
   dailySyncSummary: true,
   telemetryStreamEnabled: false,
   simulateOfflineAttendance: false,
+  darkMode: false,
 };
 
 export const INITIAL_AUTH: AuthState = {
@@ -287,10 +288,10 @@ export const INITIAL_TRIPS: Trip[] = [
   { id: 'TRP-904', school_id: DEFAULT_SCHOOL_ID, name: 'Morning Pickup #4', type: 'Pickup', route: 'Route D — North Ridge Route', bus: 'Bus 04', conductor: 'Sonia Alvarez', status: 'Active', scheduledTime: '07:25 AM', date: '2026-12-08' },
   { id: 'TRP-905', school_id: DEFAULT_SCHOOL_ID, name: 'Morning Pickup #6', type: 'Pickup', route: 'Route A — Oakwood Loop', bus: 'Bus 06', conductor: 'Marcus Vance', status: 'Active', scheduledTime: '07:30 AM', date: '2026-12-08' },
   { id: 'TRP-906', school_id: DEFAULT_SCHOOL_ID, name: 'Morning Pickup #7', type: 'Pickup', route: 'Route C — Cedar Park Express', bus: 'Bus 07', conductor: 'David Okafor', status: 'Active', scheduledTime: '07:22 AM', date: '2026-12-08' },
-  { id: 'TRP-907', school_id: DEFAULT_SCHOOL_ID, name: 'Afternoon Drop #1', type: 'Drop', route: 'Route A — Oakwood Loop', bus: 'Bus 01', conductor: 'Marcus Vance', status: 'Scheduled', scheduledTime: '03:30 PM', date: '2026-12-08' },
-  { id: 'TRP-908', school_id: DEFAULT_SCHOOL_ID, name: 'Afternoon Drop #5', type: 'Drop', route: 'Route E — Lakeside South', bus: 'Bus 05', conductor: 'Kenji Takahashi', status: 'Scheduled', scheduledTime: '03:30 PM', date: '2026-12-08' },
-  { id: 'TRP-890', school_id: DEFAULT_SCHOOL_ID, name: 'Early Athletics Shuttle', type: 'Pickup', route: 'Route D — North Ridge Route', bus: 'Bus 04', conductor: 'Sonia Alvarez', status: 'Completed', scheduledTime: '06:30 AM', date: '2026-12-08' },
-  { id: 'TRP-885', school_id: DEFAULT_SCHOOL_ID, name: 'Field Trip Reserve', type: 'Drop', route: 'Route E — Lakeside South', bus: 'Bus 08', conductor: 'Robert Miller', status: 'Cancelled', scheduledTime: '11:00 AM', date: '2026-12-08' },
+  { id: 'TRP-907', school_id: DEFAULT_SCHOOL_ID, name: 'Afternoon Drop #1', type: 'Drop', route: 'Route A — Oakwood Loop', bus: 'Bus 01', conductor: 'Marcus Vance', status: 'Inactive', scheduledTime: '03:30 PM', date: '2026-12-08' },
+  { id: 'TRP-908', school_id: DEFAULT_SCHOOL_ID, name: 'Afternoon Drop #5', type: 'Drop', route: 'Route E — Lakeside South', bus: 'Bus 05', conductor: 'Kenji Takahashi', status: 'Inactive', scheduledTime: '03:30 PM', date: '2026-12-08' },
+  { id: 'TRP-890', school_id: DEFAULT_SCHOOL_ID, name: 'Early Athletics Shuttle', type: 'Pickup', route: 'Route D — North Ridge Route', bus: 'Bus 04', conductor: 'Sonia Alvarez', status: 'Inactive', scheduledTime: '06:30 AM', date: '2026-12-08' },
+  { id: 'TRP-885', school_id: DEFAULT_SCHOOL_ID, name: 'Field Trip Reserve', type: 'Drop', route: 'Route E — Lakeside South', bus: 'Bus 08', conductor: 'Robert Miller', status: 'Inactive', scheduledTime: '11:00 AM', date: '2026-12-08' },
 ];
 
 export const INITIAL_ATTENDANCE: AttendanceRecord[] = [

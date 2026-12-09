@@ -1,20 +1,20 @@
-import * as XLSX from 'xlsx';
-
-export function exportRowsToExcel(
+export async function exportRowsToExcel(
   filename: string,
   sheetName: string,
   rows: Record<string, string | number>[]
-): void {
+): Promise<void> {
+  const XLSX = await import('xlsx');
   const worksheet = XLSX.utils.json_to_sheet(rows);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   XLSX.writeFile(workbook, filename);
 }
 
-export function exportRowsToCsv(
+export async function exportRowsToCsv(
   filename: string,
   rows: Record<string, string | number>[]
-): void {
+): Promise<void> {
+  const XLSX = await import('xlsx');
   const worksheet = XLSX.utils.json_to_sheet(rows);
   const csv = XLSX.utils.sheet_to_csv(worksheet);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -31,6 +31,7 @@ export function exportRowsToCsv(
 export async function parseSpreadsheetFile(
   file: File
 ): Promise<Record<string, string>[]> {
+  const XLSX = await import('xlsx');
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array' });
   const firstSheetName = workbook.SheetNames[0];

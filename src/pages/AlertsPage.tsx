@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { MultiSelect } from '../components/MultiSelect';
 import { useTransit } from '../store/TransitContext';
 import { AlertType } from '../types/transit';
 
@@ -12,21 +13,38 @@ const TONE_MAP: Record<AlertType, string> = {
   'Trip Ended': 'bg-offline-container text-on-offline-container',
 };
 
+const ALERT_TYPES: AlertType[] = [
+  'GPS Problem',
+  'Bus Inactive',
+  'Bus Reconnected',
+  'Trip Started',
+  'Trip Ended',
+  'Attendance Pending',
+  'Attendance Synced',
+];
+
 export const AlertsPage: React.FC = () => {
   const { alerts, buses } = useTransit();
 
   const [dateFilter, setDateFilter] = useState('');
-  const [busFilter, setBusFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
+  const [busFilters, setBusFilters] = useState<string[]>([]);
+  const [typeFilters, setTypeFilters] = useState<string[]>([]);
+
+  const busOptions = useMemo(
+    () => Array.from(new Set([...buses.map((b) => b.number), ...alerts.map((a) => a.bus)])),
+    [buses, alerts]
+  );
 
   const filtered = useMemo(() => {
     return alerts.filter(
       (a) =>
         (!dateFilter || a.date === dateFilter) &&
-        (!busFilter || a.bus === busFilter) &&
-        (!typeFilter || a.type === typeFilter)
+        (busFilters.length === 0 || busFilters.includes(a.bus)) &&
+        (typeFilters.length === 0 || typeFilters.includes(a.type))
     );
-  }, [alerts, dateFilter, busFilter, typeFilter]);
+  }, [alerts, dateFilter, busFilters, typeFilters]);
+
+  const hasActiveFilters = Boolean(dateFilter) || busFilters.length > 0 || typeFilters.length > 0;
 
   return (
     <div className="p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-5xl w-full mx-auto">
@@ -39,15 +57,15 @@ export const AlertsPage: React.FC = () => {
             Chronological historical log of bus, GPS, trip, and attendance events.
           </p>
         </div>
-        {(dateFilter || busFilter || typeFilter) && (
+        {hasActiveFilters && (
           <button
             type="button"
             onClick={() => {
               setDateFilter('');
-              setBusFilter('');
-              setTypeFilter('');
+              setBusFilters([]);
+              setTypeFilters([]);
             }}
-            className="px-3 py-1.5 rounded bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low"
+            className="px-3.5 py-2 rounded bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low hover:border-outline active:scale-[0.97] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             Reset Filters
           </button>
@@ -68,7 +86,7 @@ export const AlertsPage: React.FC = () => {
             type="date"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="w-full rounded border border-outline-variant px-3 py-2 text-body-md"
+            className="w-full rounded border border-outline-variant px-3 py-2 text-body-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
         </div>
         <div>
@@ -78,19 +96,13 @@ export const AlertsPage: React.FC = () => {
           >
             Bus Number
           </label>
-          <select
+          <MultiSelect
             id="al-bus"
-            value={busFilter}
-            onChange={(e) => setBusFilter(e.target.value)}
-            className="w-full rounded border border-outline-variant px-3 py-2 text-body-md bg-surface"
-          >
-            <option value="">All Buses</option>
-            {buses.map((b) => (
-              <option key={b.id} value={b.number}>
-                {b.number}
-              </option>
-            ))}
-          </select>
+            options={busOptions}
+            selected={busFilters}
+            onChange={setBusFilters}
+            placeholder="All Buses"
+          />
         </div>
         <div>
           <label
@@ -99,21 +111,13 @@ export const AlertsPage: React.FC = () => {
           >
             Alert Type
           </label>
-          <select
+          <MultiSelect
             id="al-type"
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="w-full rounded border border-outline-variant px-3 py-2 text-body-md bg-surface"
-          >
-            <option value="">All Event Types</option>
-            <option value="GPS Problem">GPS Problem</option>
-            <option value="Bus Inactive">Bus Inactive</option>
-            <option value="Bus Reconnected">Bus Reconnected</option>
-            <option value="Trip Started">Trip Started</option>
-            <option value="Trip Ended">Trip Ended</option>
-            <option value="Attendance Pending">Attendance Pending</option>
-            <option value="Attendance Synced">Attendance Synced</option>
-          </select>
+            options={ALERT_TYPES}
+            selected={typeFilters}
+            onChange={setTypeFilters}
+            placeholder="All Event Types"
+          />
         </div>
       </section>
 
