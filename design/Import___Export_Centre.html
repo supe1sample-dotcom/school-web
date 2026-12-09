@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import &amp; Export Centre — Oakridge School Transit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c6c8c08a5344eec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#0F3554',
+        'on-primary-navy': '#FFFFFF',
+        'primary': '#1E6FA8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#0F3554',
+        'secondary': '#0F3554',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0F2FE',
+        'on-secondary-container': '#0F3554',
+        'background': '#EEF2F7',
+        'on-background': '#182736',
+        'surface': '#FFFFFF',
+        'on-surface': '#182736',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#576779',
+        'outline': '#CBD5E1',
+        'outline-variant': '#D5DEE8',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#157F3D',
+        'offline': '#94A3B8',
+        'on-offline': '#182736',
+        'offline-container': '#F1F5F9',
+        'on-offline-container': '#576779',
+        'warning': '#B35209',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B35209',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#CB2323',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen antialiased">
+
+  <aside class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-primary-navy text-on-primary-navy hidden lg:flex flex-col justify-between">
+    <div class="flex flex-col overflow-y-auto">
+      <div class="h-16 px-gutter-md flex items-center gap-3 border-b border-on-primary-navy/10 shrink-0">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0"><i data-lucide="bus" class="w-5 h-5"></i></div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Oakridge Academy</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">SCH-OAK-2026</p>
+        </div>
+      </div>
+      <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="font-label text-label-lg">Dashboard</span></a>
+        <a href="../student-management/StudentManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="users" class="w-4 h-4"></i><span class="font-label text-label-lg">Students</span></a>
+        <a href="../bus-management/BusManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bus-front" class="w-4 h-4"></i><span class="font-label text-label-lg">Buses</span></a>
+        <a href="../conductor-management/ConductorManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="user-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Conductors</span></a>
+        <a href="../trip-management/TripManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="route" class="w-4 h-4"></i><span class="font-label text-label-lg">Trips</span></a>
+        <a href="../live-tracking/LiveTracking.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="map-pin" class="w-4 h-4"></i><span class="font-label text-label-lg">Live Tracking</span></a>
+        <a href="../attendance-monitoring/AttendanceMonitoring.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="clipboard-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Attendance</span></a>
+        <a href="../import-export/ImportExportCentre.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary text-on-primary"><i data-lucide="arrow-left-right" class="w-4 h-4"></i><span class="font-label text-label-lg">Import &amp; Export</span></a>
+        <a href="../notifications/NotificationsAlerts.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bell" class="w-4 h-4"></i><span class="font-label text-label-lg">Notifications</span></a>
+        <a href="../reports/ReportsAnalytics.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span class="font-label text-label-lg">Reports</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="settings" class="w-4 h-4"></i><span class="font-label text-label-lg">Settings</span></a>
+      </nav>
+    </div>
+    <div class="p-3 border-t border-on-primary-navy/10 shrink-0">
+      <div class="flex items-center gap-3 px-2 py-1.5">
+        <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label text-label-md">EB</div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Dr. Evelyn Brooks</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">Transport Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="min-h-screen flex flex-col lg:pl-64">
+    <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="hidden sm:inline font-body text-body-sm text-on-surface-variant">Oakridge Academy</span>
+        <span class="hidden sm:inline text-on-surface-variant">/</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Import &amp; Export Centre</span>
+      </div>
+      <span class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">school_id: SCH-OAK-2026</span>
+    </header>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-6xl w-full mx-auto">
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Import &amp; Export Centre</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Centralized Excel/CSV bulk operations for Students, Buses, Conductors, Attendance, and Trip records.</p>
+      </div>
+
+      <section class="bg-surface border border-outline-variant rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th class="px-gutter-lg py-3.5 font-label text-label-md text-on-surface-variant">Data Module</th>
+                <th class="px-gutter-lg py-3.5 font-label text-label-md text-on-surface-variant">Records</th>
+                <th class="px-gutter-lg py-3.5 font-label text-label-md text-on-surface-variant">Import (Excel / CSV)</th>
+                <th class="px-gutter-lg py-3.5 font-label text-label-md text-on-surface-variant">Export (Excel / CSV)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-4"><p class="font-title text-title-sm">Students</p><p class="text-body-sm text-on-surface-variant">Roster, bus &amp; stop assignments, parent contacts</p></td>
+                <td class="px-gutter-lg py-4 font-mono text-mono-sm tabular-nums">1,250</td>
+                <td class="px-gutter-lg py-4">
+                  <div class="flex items-center gap-2">
+                    <a href="../student-excel/StudentExcel.html" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Import</a>
+                    <button type="button" onclick="showToast(&#39;Downloaded Students import template (.xlsx)&#39;)" class="px-3 py-1.5 rounded bg-surface border border-outline-variant font-label text-label-md">Template</button>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4"><button type="button" onclick="showToast(&#39;Exported 1,250 Student records&#39;)" class="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-md">Export Excel/CSV</button></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-4"><p class="font-title text-title-sm">Buses</p><p class="text-body-sm text-on-surface-variant">Vehicle numbers, registration, capacity, devices</p></td>
+                <td class="px-gutter-lg py-4 font-mono text-mono-sm tabular-nums">25</td>
+                <td class="px-gutter-lg py-4">
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="showToast(&#39;Opened Bus Excel/CSV importer&#39;)" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Import</button>
+                    <button type="button" onclick="showToast(&#39;Downloaded Buses import template (.xlsx)&#39;)" class="px-3 py-1.5 rounded bg-surface border border-outline-variant font-label text-label-md">Template</button>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4"><button type="button" onclick="showToast(&#39;Exported 25 Bus records&#39;)" class="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-md">Export Excel/CSV</button></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-4"><p class="font-title text-title-sm">Conductors</p><p class="text-body-sm text-on-surface-variant">Conductor profiles, phone numbers, bus links</p></td>
+                <td class="px-gutter-lg py-4 font-mono text-mono-sm tabular-nums">24</td>
+                <td class="px-gutter-lg py-4">
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="showToast(&#39;Opened Conductor Excel/CSV importer&#39;)" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">Import</button>
+                    <button type="button" onclick="showToast(&#39;Downloaded Conductors import template (.xlsx)&#39;)" class="px-3 py-1.5 rounded bg-surface border border-outline-variant font-label text-label-md">Template</button>
+                  </div>
+                </td>
+                <td class="px-gutter-lg py-4"><button type="button" onclick="showToast(&#39;Exported 24 Conductor records&#39;)" class="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-md">Export Excel/CSV</button></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-4"><p class="font-title text-title-sm">Attendance</p><p class="text-body-sm text-on-surface-variant">Daily pickup &amp; drop boarding logs</p></td>
+                <td class="px-gutter-lg py-4 font-mono text-mono-sm tabular-nums">18,420</td>
+                <td class="px-gutter-lg py-4"><span class="text-body-sm text-on-surface-variant">Synced from Bus App</span></td>
+                <td class="px-gutter-lg py-4"><button type="button" onclick="showToast(&#39;Exported Attendance report&#39;)" class="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-md">Export Excel/CSV</button></td>
+              </tr>
+              <tr class="hover:bg-surface-container-low">
+                <td class="px-gutter-lg py-4"><p class="font-title text-title-sm">Trip Records</p><p class="text-body-sm text-on-surface-variant">Scheduled, active, and completed trip logs</p></td>
+                <td class="px-gutter-lg py-4 font-mono text-mono-sm tabular-nums">640</td>
+                <td class="px-gutter-lg py-4"><span class="text-body-sm text-on-surface-variant">Scheduled via Trips</span></td>
+                <td class="px-gutter-lg py-4"><button type="button" onclick="showToast(&#39;Exported Trip records&#39;)" class="px-3 py-1.5 rounded bg-secondary text-on-secondary font-label text-label-md">Export Excel/CSV</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+  <script>
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-lg bg-primary-navy text-on-primary-navy shadow-lg flex items-center gap-2.5 font-body text-body-sm';
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-success"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 2800);
+    }
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+
+
+</body></html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Tracking — Oakridge School Transit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c6c8c08a5344eec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#0F3554',
+        'on-primary-navy': '#FFFFFF',
+        'primary': '#1E6FA8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#0F3554',
+        'secondary': '#0F3554',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0F2FE',
+        'on-secondary-container': '#0F3554',
+        'background': '#EEF2F7',
+        'on-background': '#182736',
+        'surface': '#FFFFFF',
+        'on-surface': '#182736',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#576779',
+        'outline': '#CBD5E1',
+        'outline-variant': '#D5DEE8',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#157F3D',
+        'offline': '#94A3B8',
+        'on-offline': '#182736',
+        'offline-container': '#F1F5F9',
+        'on-offline-container': '#576779',
+        'warning': '#B35209',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B35209',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#CB2323',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen antialiased">
+
+  <div id="mobile-backdrop" class="fixed inset-0 z-40 bg-primary-navy/40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <!-- Fixed Left Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-primary-navy text-on-primary-navy flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0">
+    <div class="flex flex-col">
+      <div class="h-16 px-gutter-md flex items-center gap-3 border-b border-on-primary-navy/10">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <i data-lucide="bus" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div class="sidebar-label min-w-0">
+          <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-navy truncate">Oakridge Academy</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary-navy/70 truncate">Transit Admin</p>
+        </div>
+      </div>
+
+      <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Dashboard</span>
+        </a>
+        <a href="../student-management/StudentManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy">
+          <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Students</span>
+        </a>
+        <a href="../bus-management/BusManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy">
+          <i data-lucide="bus-front" class="w-5 h-5 shrink-0"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Buses</span>
+        </a>
+        <a href="../live-tracking/LiveTracking.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary">
+          <i data-lucide="map-pin" class="w-5 h-5 shrink-0"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Live Tracking</span>
+        </a>
+        <a href="../attendance-monitoring/AttendanceMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy">
+          <i data-lucide="clipboard-check" class="w-5 h-5 shrink-0"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Attendance</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy">
+          <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-on-primary-navy/10 flex flex-col gap-2">
+      <div class="flex items-center gap-3 px-2 py-2">
+        <div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 font-label text-label-md">EB</div>
+        <div class="sidebar-label min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Dr. Evelyn Brooks</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">Transport Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Shell -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:pl-64 transition-[padding] duration-surface-enter">
+    <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="p-2 rounded text-on-surface-variant hover:bg-surface-container">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="hidden sm:inline font-body text-body-sm text-on-surface-variant">Oakridge Academy</span>
+          <span class="hidden sm:inline text-on-surface-variant">/</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Live Tracking</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative">
+          <button type="button" id="profile-btn" onclick="document.getElementById(&#39;profile-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded hover:bg-surface-container">
+            <div class="w-8 h-8 rounded-full bg-primary-navy text-on-primary-navy flex items-center justify-center font-label text-label-md">EB</div>
+            <span class="hidden md:inline font-label text-label-lg text-on-surface">Dr. Evelyn Brooks</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant"></i>
+          </button>
+          <div id="profile-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-outline-variant rounded-lg shadow-lg z-50 py-1">
+            <a href="../settings/Settings.html" class="block px-4 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low">My Profile</a>
+            <a href="../settings/Settings.html" class="block px-4 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low">Settings</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content: 70% Map + 30% Bus List & Info Panel -->
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-md max-w-7xl w-full mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Live Fleet Tracking</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Monitor active bus positions, route paths, and school ETAs.</p>
+        </div>
+        <button type="button" onclick="refreshLocations()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-primary"></i>
+          <span data-design-text-token="label-lg">Refresh Location</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-10 gap-gutter-md items-stretch">
+        <!-- A. Full Map Layout (~70% / 7 cols) -->
+        <section id="live-map-card" class="lg:col-span-7 bg-surface border border-outline-variant rounded-lg overflow-hidden flex flex-col min-h-[540px]">
+          <div id="live-map-viewport" class="relative flex-1 bg-surface-container-low overflow-hidden select-none">
+            <div id="map-transform-layer" class="w-full h-full transition-transform duration-surface-enter origin-center">
+              <svg viewBox="0 0 1000 600" class="w-full h-full object-cover">
+                <rect width="1000" height="600" fill="#F8FAFC"></rect>
+                <rect x="70" y="60" width="180" height="130" rx="8" fill="#ECFDF5" stroke="#D1FAE5"></rect>
+                <rect x="730" y="340" width="200" height="150" rx="8" fill="#EFF6FF" stroke="#DBEAFE"></rect>
+                <g stroke="#E2E8F0" stroke-width="6" fill="none">
+                  <path d="M0 120 H1000"></path><path d="M0 290 H1000"></path><path d="M0 460 H1000"></path>
+                  <path d="M180 0 V600"></path><path d="M480 0 V600"></path><path d="M740 0 V600"></path>
+                </g>
+                <!-- Movement Paths -->
+                <path d="M160 120 H480 V290 H500" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.7"></path>
+                <path d="M840 460 H740 V290 H500" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.7"></path>
+                <path d="M220 460 H480 V290 H500" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 4" fill="none" opacity="0.6"></path>
+              </svg>
+
+              <!-- School Location -->
+              <div style="left: 50%; top: 48%;" class="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+                <div class="w-10 h-10 rounded-full bg-primary-navy text-on-primary-navy border-2 border-surface shadow-md flex items-center justify-center">
+                  <i data-lucide="school" class="w-5 h-5"></i>
+                </div>
+                <span class="mt-1 px-2 py-0.5 rounded bg-primary-navy text-on-primary-navy font-label text-label-sm shadow">Oakridge Academy</span>
+              </div>
+
+              <!-- Dynamic Bus Markers -->
+              <div id="live-markers" class="absolute inset-0"></div>
+            </div>
+
+            <!-- D. Map Controls -->
+            <div class="absolute top-3 right-3 z-20 flex flex-col gap-1.5 bg-surface border border-outline-variant rounded-lg p-1 shadow-md">
+              <button type="button" onclick="zoomMap(0.15)" aria-label="Zoom in" class="p-2 rounded hover:bg-surface-container text-on-surface"><i data-lucide="plus" class="w-4 h-4"></i></button>
+              <button type="button" onclick="zoomMap(-0.15)" aria-label="Zoom out" class="p-2 rounded hover:bg-surface-container text-on-surface"><i data-lucide="minus" class="w-4 h-4"></i></button>
+              <button type="button" onclick="resetMapView()" aria-label="Reset map view" class="p-2 rounded hover:bg-surface-container text-on-surface"><i data-lucide="locate-fixed" class="w-4 h-4"></i></button>
+              <button type="button" onclick="toggleLiveFullscreen()" aria-label="Full-screen mode" class="p-2 rounded hover:bg-surface-container text-on-surface"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- B & C. Bus List Panel & Bus Information Panel (~30% / 3 cols) -->
+        <aside class="lg:col-span-3 flex flex-col gap-gutter-md">
+          <!-- Selected Bus Info Panel -->
+          <section id="selected-bus-panel" class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-3">
+            <div class="flex items-start justify-between border-b border-outline-variant pb-2">
+              <div>
+                <h2 id="info-bus" class="font-title text-title-md text-on-surface">Bus 01</h2>
+                <p id="info-reg" class="font-mono text-mono-sm text-on-surface-variant">KA-01-SB-1024</p>
+              </div>
+              <span id="info-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Online</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-body-sm">
+              <div><span class="text-on-surface-variant block">Current Trip</span><strong id="info-trip" class="text-on-surface">Oakwood Loop</strong></div>
+              <div><span class="text-on-surface-variant block">Trip Type</span><strong id="info-type" class="text-on-surface">Pickup</strong></div>
+              <div><span class="text-on-surface-variant block">ETA to School</span><strong id="info-eta" class="text-primary tabular-nums">4 min</strong></div>
+              <div><span class="text-on-surface-variant block">Boarded</span><strong id="info-boarded" class="text-on-surface tabular-nums">38 / 42</strong></div>
+              <div class="col-span-2"><span class="text-on-surface-variant block">Current Location</span><strong id="info-location" class="text-on-surface">Oakwood Ave &amp; 4th St</strong></div>
+            </div>
+          </section>
+
+          <!-- Bus List Panel -->
+          <section class="bg-surface border border-outline-variant rounded-lg overflow-hidden flex-1 flex flex-col">
+            <div class="px-gutter-md py-3 border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+              <h2 class="font-title text-title-sm text-on-surface">Fleet List</h2>
+              <span class="font-label text-label-sm text-on-surface-variant">Select a bus</span>
+            </div>
+            <div id="live-bus-list" class="p-gutter-md grid grid-cols-3 gap-4 place-items-center flex-1 content-start"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    const buses = [
+      { id: 'BUS-01', number: 'Bus 01', reg: 'KA-01-SB-1024', trip: 'Oakwood Loop', type: 'Pickup', status: 'Online', location: 'Oakwood Ave & 4th St', eta: '4 min', boarded: 38, total: 42, x: 26, y: 21 },
+      { id: 'BUS-02', number: 'Bus 02', reg: 'KA-01-SB-2048', trip: 'Maple Grove East', type: 'Pickup', status: 'Online', location: 'Maple Grove Pkwy', eta: '7 min', boarded: 34, total: 40, x: 74, y: 32 },
+      { id: 'BUS-03', number: 'Bus 03', reg: 'KA-01-SB-3105', trip: 'Cedar Park Express', type: 'Pickup', status: 'Online', location: 'Cedar Park Rd', eta: '11 min', boarded: 29, total: 36, x: 22, y: 76 },
+      { id: 'BUS-04', number: 'Bus 04', reg: 'KA-01-SB-4412', trip: 'North Ridge Route', type: 'Pickup', status: 'Online', location: 'North Ridge Hwy', eta: '6 min', boarded: 40, total: 44, x: 48, y: 18 },
+      { id: 'BUS-05', number: 'Bus 05', reg: 'KA-01-SB-5090', trip: 'Lakeside South', type: 'Drop', status: 'Offline', location: 'School Depot Bay 2', eta: '—', boarded: 0, total: 38, x: 82, y: 78 },
+      { id: 'BUS-06', number: 'Bus 06', reg: 'KA-01-SB-6118', trip: 'Riverview West', type: 'Pickup', status: 'Online', location: 'Oakridge Blvd West', eta: '9 min', boarded: 31, total: 36, x: 18, y: 49 }
+    ];
+    let selectedBusId = 'BUS-01';
+    let currentZoom = 1;
+    let panX = 0, panY = 0;
+
+    function toggleSidebar() {
+      if (window.innerWidth < 1024) { toggleMobileSidebar(true); return; }
+      const sidebar = document.getElementById('sidebar');
+      const shell = document.getElementById('app-shell');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const collapsed = sidebar.classList.contains('w-64');
+      sidebar.classList.toggle('w-64', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      shell.classList.toggle('lg:pl-64', !collapsed);
+      shell.classList.toggle('lg:pl-[72px]', collapsed);
+      labels.forEach(el => el.classList.toggle('hidden', collapsed));
+    }
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+
+    function selectBus(id, centerOnMap = true) {
+      selectedBusId = id;
+      const b = buses.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('info-bus').textContent = b.number;
+      document.getElementById('info-reg').textContent = b.reg;
+      document.getElementById('info-trip').textContent = b.trip;
+      document.getElementById('info-type').textContent = b.type;
+      document.getElementById('info-eta').textContent = b.eta;
+      document.getElementById('info-boarded').textContent = `${b.boarded} / ${b.total}`;
+      document.getElementById('info-location').textContent = b.location;
+      const statusEl = document.getElementById('info-status');
+      statusEl.textContent = b.status;
+      statusEl.className = b.status === 'Online'
+        ? 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md'
+        : 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-offline-container text-on-offline-container font-label text-label-md';
+
+      if (centerOnMap) {
+        currentZoom = 1.25;
+        panX = (50 - b.x) * 2;
+        panY = (50 - b.y) * 2;
+        applyTransform();
+      }
+      renderMarkers();
+      renderBusList();
+    }
+
+    function applyTransform() {
+      document.getElementById('map-transform-layer').style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+    }
+    function zoomMap(delta) {
+      currentZoom = Math.min(2, Math.max(0.8, currentZoom + delta));
+      applyTransform();
+    }
+    function resetMapView() {
+      currentZoom = 1; panX = 0; panY = 0;
+      applyTransform();
+      showToast('Map view reset');
+    }
+    let liveFs = false;
+    function toggleLiveFullscreen() {
+      const card = document.getElementById('live-map-card');
+      liveFs = !liveFs;
+      card.classList.toggle('fixed', liveFs);
+      card.classList.toggle('inset-4', liveFs);
+      card.classList.toggle('z-50', liveFs);
+    }
+
+    function refreshLocations() {
+      buses.forEach(b => {
+        if (b.status === 'Online') {
+          b.x = Math.min(88, Math.max(12, b.x + (Math.random() * 4 - 2)));
+          b.y = Math.min(86, Math.max(14, b.y + (Math.random() * 4 - 2)));
+        }
+      });
+      renderMarkers();
+      showToast('Live GPS positions updated');
+    }
+
+    function renderMarkers() {
+      document.getElementById('live-markers').innerHTML = buses.map(b => {
+        const selected = b.id === selectedBusId;
+        const ring = selected ? 'ring-4 ring-primary/30 scale-110' : '';
+        const bg = b.status === 'Online' ? 'bg-primary text-on-primary' : 'bg-offline text-on-offline';
+        return `
+          <button type="button" onclick="selectBus('${b.id}', true)" style="left: ${b.x}%; top: ${b.y}%;"
+            class="absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full ${bg} ${ring} border-2 border-surface shadow-md flex items-center gap-1 font-label text-label-sm whitespace-nowrap transition-transform">
+            <i data-lucide="bus" class="w-3.5 h-3.5"></i>
+            <span>${b.number}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderBusList() {
+      document.getElementById('live-bus-list').innerHTML = buses.map(b => {
+        const num = b.number.replace(/^Bus\s+/i, '');
+        const isSelected = b.id === selectedBusId;
+        const isOnline = b.status === 'Online';
+        const dot = isOnline ? 'bg-success' : 'bg-offline';
+        let circleCls = '';
+        if (isSelected) {
+          circleCls = isOnline
+            ? 'bg-primary text-on-primary ring-4 ring-primary/25 shadow-sm'
+            : 'bg-offline text-on-offline ring-4 ring-offline/25 shadow-sm';
+        } else {
+          circleCls = isOnline
+            ? 'bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary border border-primary/20'
+            : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high border border-outline-variant';
+        }
+        return `
+          <button type="button" onclick="selectBus('${b.id}', true)" title="${b.number} — ${b.trip}" aria-label="${b.number} (${b.status})"
+            class="relative w-14 h-14 rounded-full flex items-center justify-center font-title text-title-md tabular-nums transition-all ${circleCls}">
+            <span>${num}</span>
+            <span class="absolute top-0 right-0 w-3.5 h-3.5 rounded-full border-2 border-surface ${dot}"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-lg bg-primary-navy text-on-primary-navy shadow-lg flex items-center gap-2.5 font-body text-body-sm';
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-success"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 2800);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      selectBus('BUS-01', false);
+    });
+  </script>
+
+
+</body></html>

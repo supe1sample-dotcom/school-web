@@ -1,0 +1,767 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Home — Oakridge School Transit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c6c8c08a5344eec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#0F3554',
+        'on-primary-navy': '#FFFFFF',
+        'primary': '#1E6FA8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#0F3554',
+        'secondary': '#0F3554',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0F2FE',
+        'on-secondary-container': '#0F3554',
+        'background': '#EEF2F7',
+        'on-background': '#182736',
+        'surface': '#FFFFFF',
+        'on-surface': '#182736',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#576779',
+        'outline': '#CBD5E1',
+        'outline-variant': '#D5DEE8',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#157F3D',
+        'offline': '#94A3B8',
+        'on-offline': '#182736',
+        'offline-container': '#F1F5F9',
+        'on-offline-container': '#576779',
+        'warning': '#B35209',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B35209',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#CB2323',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen antialiased">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 z-40 bg-primary-navy/40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <!-- Fixed Left Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-primary-navy text-on-primary-navy flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0">
+    <div class="flex flex-col">
+      <!-- School Brand -->
+      <div class="h-16 px-gutter-md flex items-center gap-3 border-b border-on-primary-navy/10">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <i data-lucide="bus" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div class="sidebar-label min-w-0">
+          <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-navy truncate">Oakridge Academy</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary-navy/70 truncate">Transit Admin</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+        <a href="../dashboard-home/DashboardHome.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Dashboard</span>
+        </a>
+        <a href="../student-management/StudentManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="users" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Students</span>
+        </a>
+        <a href="../bus-management/BusManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="bus-front" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Buses</span>
+        </a>
+        <a href="../live-tracking/LiveTracking.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="map-pin" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Live Tracking</span>
+        </a>
+        <a href="../attendance-monitoring/AttendanceMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="clipboard-check" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Attendance</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Admin Profile & Logout -->
+    <div class="p-3 border-t border-on-primary-navy/10 flex flex-col gap-2">
+      <div class="flex items-center gap-3 px-2 py-2">
+        <div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 font-label text-label-md">
+          <span data-design-text-token="label-md">EB</span>
+        </div>
+        <div class="sidebar-label min-w-0">
+          <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-navy truncate">Dr. Evelyn Brooks</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary-navy/70 truncate">Transport Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Shell Wrapper -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:pl-64 transition-[padding] duration-surface-enter">
+    <!-- Fixed Top Navigation Bar -->
+    <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" id="sidebar-toggle-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+          <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <span data-design-text-token="body-sm" class="hidden sm:inline font-body text-body-sm text-on-surface-variant">Oakridge Academy</span>
+          <span class="hidden sm:inline text-on-surface-variant">/</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Dashboard Home</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Global Search Button -->
+        <button type="button" onclick="openQuickSearch()" aria-label="Global search" class="p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+          <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+
+        <!-- Notification Dropdown -->
+        <div class="relative">
+          <button type="button" id="notif-btn" onclick="toggleDropdown(&#39;notif-menu&#39;)" aria-label="Notifications" aria-expanded="false" class="relative p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">3</span>
+            </span>
+          </button>
+          <div id="notif-menu" class="hidden absolute right-0 mt-2 w-80 bg-surface border border-outline-variant rounded-lg shadow-lg z-50 overflow-hidden">
+            <div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Notifications</span>
+              <button type="button" onclick="markAllRead()" class="font-label text-label-md text-primary hover:underline">
+                <span data-design-text-token="label-md">Mark all read</span>
+              </button>
+            </div>
+            <div class="divide-y divide-outline-variant max-h-72 overflow-y-auto">
+              <a href="../live-tracking/LiveTracking.html" class="block px-4 py-3 hover:bg-surface-container-low transition-colors">
+                <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Bus 07 running 6 min behind schedule</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cedar Avenue traffic delay · 4m ago</p>
+              </a>
+              <a href="../attendance-monitoring/AttendanceMonitoring.html" class="block px-4 py-3 hover:bg-surface-container-low transition-colors">
+                <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Morning pickup attendance synced</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">1,186 students boarded across 8 routes · 12m ago</p>
+              </a>
+              <a href="../student-management/StudentManagement.html" class="block px-4 py-3 hover:bg-surface-container-low transition-colors">
+                <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Stop assignment updated for Maya Patel</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Moved to Maple Grove Stop B · 38m ago</p>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Dropdown -->
+        <div class="relative">
+          <button type="button" id="profile-btn" onclick="toggleDropdown(&#39;profile-menu&#39;)" aria-expanded="false" class="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded hover:bg-surface-container transition-colors duration-state-change">
+            <div class="w-8 h-8 rounded-full bg-primary-navy text-on-primary-navy flex items-center justify-center font-label text-label-md">
+              <span data-design-text-token="label-md">EB</span>
+            </div>
+            <span data-design-text-token="label-lg" class="hidden md:inline font-label text-label-lg text-on-surface">Dr. Evelyn Brooks</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+          </button>
+          <div id="profile-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-outline-variant rounded-lg shadow-lg z-50 py-1">
+            <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-4 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low">
+              <i data-lucide="user" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="body-md">My Profile</span>
+            </a>
+            <a href="../settings/Settings.html" class="flex items-center gap-2.5 px-4 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low">
+              <i data-lucide="settings" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="body-md">Settings</span>
+            </a>
+            <div class="my-1 border-t border-outline-variant"></div>
+            <button type="button" onclick="handleLogout()" class="w-full flex items-center gap-2.5 px-4 py-2 font-body text-body-md text-error hover:bg-error-container/50 text-left">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="body-md">Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-7xl w-full mx-auto">
+
+      <!-- A. Welcome Section -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-sm">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Good Morning, Administrator</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Here is your school&#39;s transportation overview.</p>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface border border-outline-variant text-on-surface-variant self-start sm:self-auto">
+          <i data-lucide="calendar" class="w-4 h-4 text-primary" aria-hidden="true"></i>
+          <span id="current-date" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Tuesday, Dec 8, 2026</span>
+        </div>
+      </section>
+
+      <!-- B2. Fleet & Student Status Pie Charts -->
+      <section aria-label="Fleet and Student Status Charts" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+        <!-- Bus Status Pie Chart -->
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bus Fleet Status</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Online, inactive, and offline buses</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface tabular-nums">25 Total</span>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div class="relative w-36 h-36 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" role="img" aria-label="Bus fleet status pie chart: 18 Online, 3 Inactive, 4 Offline">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#157F3D" stroke-width="18" stroke-dasharray="180.96 251.33" stroke-dashoffset="0"></circle>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#B35209" stroke-width="18" stroke-dasharray="30.16 251.33" stroke-dashoffset="-180.96"></circle>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#94A3B8" stroke-width="18" stroke-dasharray="40.21 251.33" stroke-dashoffset="-211.12"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums leading-none">25</span>
+                <span class="font-label text-label-sm text-on-surface-variant mt-0.5">Buses</span>
+              </div>
+            </div>
+            <div class="flex-1 w-full flex flex-col gap-2.5 text-body-sm">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-success"></span>Online</span>
+                <span class="font-title text-title-sm text-on-surface tabular-nums">18 <span class="text-on-surface-variant font-body">(72%)</span></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span>Inactive</span>
+                <span class="font-title text-title-sm text-on-surface tabular-nums">3 <span class="text-on-surface-variant font-body">(12%)</span></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-offline"></span>Offline</span>
+                <span class="font-title text-title-sm text-on-surface tabular-nums">4 <span class="text-on-surface-variant font-body">(16%)</span></span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Student Boarding Status Pie Chart -->
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Student Boarding Status</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Boarded, yet to board, and absent students</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface tabular-nums">1,250 Total</span>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div class="relative w-36 h-36 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90" role="img" aria-label="Student boarding status pie chart: 980 Boarded, 210 Yet to Board, 60 Absent">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#157F3D" stroke-width="18" stroke-dasharray="197.04 251.33" stroke-dashoffset="0"></circle>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1E6FA8" stroke-width="18" stroke-dasharray="42.22 251.33" stroke-dashoffset="-197.04"></circle>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#DC2626" stroke-width="18" stroke-dasharray="12.06 251.33" stroke-dashoffset="-239.26"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="font-headline text-headline-md text-on-surface tabular-nums leading-none">1,250</span>
+                <span class="font-label text-label-sm text-on-surface-variant mt-0.5">Students</span>
+              </div>
+            </div>
+            <div class="flex-1 w-full flex flex-col gap-2.5 text-body-sm">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-success"></span>Boarded</span>
+                <span class="font-title text-title-sm text-on-surface tabular-nums">980 <span class="text-on-surface-variant font-body">(78.4%)</span></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>Yet to Board</span>
+                <span class="font-title text-title-sm text-on-surface tabular-nums">210 <span class="text-on-surface-variant font-body">(16.8%)</span></span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-2 text-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-error"></span>Absent</span>
+                <span class="font-title text-title-sm text-on-surface tabular-nums">60 <span class="text-on-surface-variant font-body">(4.8%)</span></span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- C. Live Bus Monitoring Section -->
+      <section id="map-section" class="bg-surface border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+        <!-- Map Header -->
+        <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Live Bus Overview</h2>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md tabular-nums">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">18 Online</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-offline-container text-on-offline-container font-label text-label-md tabular-nums">
+                <span class="w-1.5 h-1.5 rounded-full bg-offline" aria-hidden="true"></span>
+                <span data-design-text-token="label-md">7 Offline</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="refreshMap()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Refresh</span>
+            </button>
+            <button type="button" onclick="toggleFullscreenMap()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+              <i data-lucide="maximize-2" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+              <span id="fullscreen-label" data-design-text-token="label-md" class="font-label text-label-md">Full-screen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Map Viewport -->
+        <div id="map-viewport" class="relative w-full h-96 bg-surface-container-low overflow-hidden select-none">
+          <!-- Vector Street Grid & Routes -->
+          <svg id="campus-map-svg" viewBox="0 0 1000 500" class="w-full h-full object-cover" aria-label="Interactive School Bus Map">
+            <rect width="1000" height="500" fill="#F8FAFC"></rect>
+            <!-- Parks & Zones -->
+            <rect x="60" y="50" width="170" height="120" rx="8" fill="#ECFDF5" stroke="#D1FAE5"></rect>
+            <rect x="740" y="290" width="190" height="140" rx="8" fill="#EFF6FF" stroke="#DBEAFE"></rect>
+            <!-- Road Grid -->
+            <g stroke="#E2E8F0" stroke-width="6" fill="none">
+              <path d="M0 110 H1000"></path>
+              <path d="M0 245 H1000"></path>
+              <path d="M0 390 H1000"></path>
+              <path d="M180 0 V500"></path>
+              <path d="M460 0 V500"></path>
+              <path d="M720 0 V500"></path>
+              <path d="M880 0 V500"></path>
+            </g>
+            <!-- Major Avenues -->
+            <g stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6 6" fill="none">
+              <path d="M180 110 L460 245 L720 245"></path>
+              <path d="M180 390 L460 245 L880 110"></path>
+            </g>
+            <!-- Active Route Paths -->
+            <path d="M140 110 H460 V245 H500" stroke="#2563EB" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.65"></path>
+            <path d="M840 390 H720 V245 H500" stroke="#0F766E" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.65"></path>
+            <path d="M220 390 H460 V245 H500" stroke="#2563EB" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.55"></path>
+            <!-- Street Labels -->
+            <g fill="#64748B" font-family="Inter, sans-serif" font-size="11" font-weight="500">
+              <text x="24" y="100">Oakwood Ave</text>
+              <text x="24" y="235">Oakridge Blvd</text>
+              <text x="24" y="380">Cedar Park Rd</text>
+              <text x="468" y="32">North Ridge Hwy</text>
+              <text x="728" y="32">Maple Grove Pkwy</text>
+            </g>
+          </svg>
+
+          <!-- School Campus Marker (Center) -->
+          <div style="left: 50%; top: 49%;" class="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center">
+            <div class="w-10 h-10 rounded-full bg-primary-navy text-on-primary-navy border-2 border-surface shadow-md flex items-center justify-center">
+              <i data-lucide="school" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <span data-design-text-token="label-sm" class="mt-1 px-2 py-0.5 rounded bg-primary-navy text-on-primary-navy font-label text-label-sm shadow-sm whitespace-nowrap">Oakridge Academy</span>
+          </div>
+
+          <!-- Dynamic Bus Markers Container -->
+          <div id="map-markers" class="absolute inset-0 pointer-events-none"></div>
+
+          <!-- Bus Marker Popup -->
+          <div id="map-popup" class="hidden absolute z-20 w-72 bg-surface border border-outline-variant rounded-lg shadow-xl p-gutter-md">
+            <div class="flex items-start justify-between gap-2 pb-2 border-b border-outline-variant">
+              <div>
+                <h3 id="popup-bus-num" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bus 01</h3>
+                <p id="popup-reg" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">KA-01-SB-1024</p>
+              </div>
+              <button type="button" onclick="closeMapPopup()" aria-label="Close popup" class="p-1 rounded text-on-surface-variant hover:bg-surface-container">
+                <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="pt-2.5 flex flex-col gap-1.5 text-body-sm">
+              <div class="flex justify-between">
+                <span data-design-text-token="body-sm" class="text-on-surface-variant">Trip</span>
+                <span id="popup-trip" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Oakwood Loop</span>
+              </div>
+              <div class="flex justify-between">
+                <span data-design-text-token="body-sm" class="text-on-surface-variant">Type / Status</span>
+                <span id="popup-status" data-design-text-token="label-md" class="font-label text-label-md text-on-success-container">Pickup · Online</span>
+              </div>
+              <div class="flex justify-between">
+                <span data-design-text-token="body-sm" class="text-on-surface-variant">Boarded</span>
+                <span id="popup-boarded" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface tabular-nums">38 / 42</span>
+              </div>
+              <div class="flex justify-between">
+                <span data-design-text-token="body-sm" class="text-on-surface-variant">ETA to School</span>
+                <span id="popup-eta" data-design-text-token="title-sm" class="font-title text-title-sm text-primary tabular-nums">4 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- D. Bus Overview Cards -->
+      <section aria-label="Active Bus Overview" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Active Fleet Overview</h2>
+          <a href="../bus-management/BusManagement.html" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1">
+            <span data-design-text-token="label-lg">Manage All Buses</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div id="bus-overview-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Bus Details Modal / Drawer -->
+  <dialog id="bus-detail-dialog" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-md p-0 backdrop:bg-primary-navy/40">
+    <header class="flex items-start justify-between gap-gutter-md px-gutter-lg py-gutter-md border-b border-outline-variant">
+      <div>
+        <h2 id="detail-bus-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bus Details</h2>
+        <p id="detail-bus-reg" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant"></p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;bus-detail-dialog&#39;).close()" aria-label="Close dialog" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div id="detail-bus-body" class="p-gutter-lg flex flex-col gap-3"></div>
+    <footer class="flex items-center justify-end gap-2 px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-container-low">
+      <button type="button" onclick="document.getElementById(&#39;bus-detail-dialog&#39;).close()" class="px-4 py-2 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-lg">
+        <span data-design-text-token="label-lg">Close</span>
+      </button>
+      <a href="../live-tracking/LiveTracking.html" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">
+        <span data-design-text-token="label-lg">Track on Live Map</span>
+      </a>
+    </footer>
+  </dialog>
+
+  <!-- Quick Search Modal -->
+  <dialog id="quick-search-dialog" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-lg p-0 backdrop:bg-primary-navy/40">
+    <div class="p-gutter-md border-b border-outline-variant flex items-center gap-3">
+      <i data-lucide="search" class="w-5 h-5 text-on-surface-variant" aria-hidden="true"></i>
+      <input id="quick-search-input" type="text" placeholder="Search buses or jump to Students, Attendance..." class="w-full border-0 focus:ring-0 font-body text-body-md text-on-surface bg-transparent" oninput="filterQuickSearch(this.value)">
+      <button type="button" onclick="document.getElementById(&#39;quick-search-dialog&#39;).close()" aria-label="Close search" class="p-1 rounded text-on-surface-variant hover:bg-surface-container">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div id="quick-search-results" class="p-2 max-h-72 overflow-y-auto divide-y divide-outline-variant"></div>
+  </dialog>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    const busesData = [
+      { id: 'BUS-01', number: 'Bus 01', reg: 'KA-01-SB-1024', trip: 'Oakwood Loop', type: 'Pickup', status: 'Online', boarded: 38, total: 42, eta: '4 min', location: 'Oakwood Ave & 4th St', x: 28, y: 22 },
+      { id: 'BUS-02', number: 'Bus 02', reg: 'KA-01-SB-2048', trip: 'Maple Grove East', type: 'Pickup', status: 'Online', boarded: 34, total: 40, eta: '7 min', location: 'Maple Grove Pkwy', x: 72, y: 31 },
+      { id: 'BUS-03', number: 'Bus 03', reg: 'KA-01-SB-3105', trip: 'Cedar Park Express', type: 'Pickup', status: 'Online', boarded: 29, total: 36, eta: '11 min', location: 'Cedar Park Rd', x: 24, y: 76 },
+      { id: 'BUS-04', number: 'Bus 04', reg: 'KA-01-SB-4412', trip: 'North Ridge Route', type: 'Pickup', status: 'Online', boarded: 40, total: 44, eta: '6 min', location: 'North Ridge Hwy', x: 46, y: 18 },
+      { id: 'BUS-05', number: 'Bus 05', reg: 'KA-01-SB-5090', trip: 'Lakeside South', type: 'Drop', status: 'Offline', boarded: 0, total: 38, eta: '—', location: 'School Depot Bay 2', x: 82, y: 78 },
+      { id: 'BUS-06', number: 'Bus 06', reg: 'KA-01-SB-6118', trip: 'Riverview West', type: 'Pickup', status: 'Online', boarded: 31, total: 36, eta: '9 min', location: 'Oakridge Blvd West', x: 18, y: 49 },
+      { id: 'BUS-07', number: 'Bus 07', reg: 'KA-01-SB-7230', trip: 'Highland Hills', type: 'Pickup', status: 'Online', boarded: 27, total: 35, eta: '14 min', location: 'Cedar & 9th Ave', x: 78, y: 65 },
+      { id: 'BUS-08', number: 'Bus 08', reg: 'KA-01-SB-8341', trip: 'Central Park Shuttle', type: 'Drop', status: 'Offline', boarded: 0, total: 30, eta: '—', location: 'School Depot Bay 5', x: 64, y: 82 }
+    ];
+
+    let sidebarCollapsed = false;
+
+    function toggleSidebar() {
+      if (window.innerWidth < 1024) {
+        toggleMobileSidebar(true);
+        return;
+      }
+      sidebarCollapsed = !sidebarCollapsed;
+      const sidebar = document.getElementById('sidebar');
+      const shell = document.getElementById('app-shell');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('w-64');
+        sidebar.classList.add('w-[72px]');
+        shell.classList.remove('lg:pl-64');
+        shell.classList.add('lg:pl-[72px]');
+        labels.forEach(el => el.classList.add('hidden'));
+      } else {
+        sidebar.classList.add('w-64');
+        sidebar.classList.remove('w-[72px]');
+        shell.classList.add('lg:pl-64');
+        shell.classList.remove('lg:pl-[72px]');
+        labels.forEach(el => el.classList.remove('hidden'));
+      }
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleDropdown(id) {
+      const el = document.getElementById(id);
+      const other = id === 'notif-menu' ? 'profile-menu' : 'notif-menu';
+      document.getElementById(other).classList.add('hidden');
+      el.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#notif-btn') && !e.target.closest('#notif-menu')) {
+        document.getElementById('notif-menu').classList.add('hidden');
+      }
+      if (!e.target.closest('#profile-btn') && !e.target.closest('#profile-menu')) {
+        document.getElementById('profile-menu').classList.add('hidden');
+      }
+    });
+
+    function markAllRead() {
+      const badge = document.querySelector('#notif-btn [data-component-id="badge-numeric"]');
+      if (badge) badge.classList.add('hidden');
+      document.getElementById('notif-menu').classList.add('hidden');
+      showToast('All notifications marked as read');
+    }
+
+    function renderMapMarkers() {
+      const container = document.getElementById('map-markers');
+      container.innerHTML = busesData.map(bus => {
+        const isOnline = bus.status === 'Online';
+        const bgClass = isOnline ? 'bg-primary text-on-primary' : 'bg-offline text-on-offline';
+        return `
+          <button type="button"
+            onclick="openMapPopup('${bus.id}', ${bus.x}, ${bus.y})"
+            style="left: ${bus.x}%; top: ${bus.y}%;"
+            class="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center transition-transform duration-state-change hover:scale-110 focus:outline-none">
+            <span class="px-2 py-1 rounded-full ${bgClass} border-2 border-surface shadow-md flex items-center gap-1 font-label text-label-sm whitespace-nowrap">
+              <i data-lucide="bus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span data-design-text-token="label-sm">${bus.number}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openMapPopup(busId, x, y) {
+      const bus = busesData.find(b => b.id === busId);
+      if (!bus) return;
+      document.getElementById('popup-bus-num').textContent = bus.number;
+      document.getElementById('popup-reg').textContent = bus.reg;
+      document.getElementById('popup-trip').textContent = bus.trip;
+      document.getElementById('popup-status').textContent = `${bus.type} · ${bus.status}`;
+      document.getElementById('popup-status').className = bus.status === 'Online'
+        ? 'font-label text-label-md text-on-success-container'
+        : 'font-label text-label-md text-on-offline-container';
+      document.getElementById('popup-boarded').textContent = `${bus.boarded} / ${bus.total}`;
+      document.getElementById('popup-eta').textContent = bus.eta;
+
+      const popup = document.getElementById('map-popup');
+      popup.style.left = `${Math.min(Math.max(x, 18), 68)}%`;
+      popup.style.top = `${Math.min(Math.max(y + 6, 15), 55)}%`;
+      popup.classList.remove('hidden');
+    }
+
+    function closeMapPopup() {
+      document.getElementById('map-popup').classList.add('hidden');
+    }
+
+    function refreshMap() {
+      busesData.forEach(bus => {
+        if (bus.status === 'Online') {
+          bus.x = Math.min(90, Math.max(10, bus.x + (Math.random() * 4 - 2)));
+          bus.y = Math.min(88, Math.max(12, bus.y + (Math.random() * 4 - 2)));
+        }
+      });
+      renderMapMarkers();
+      closeMapPopup();
+      showToast('Bus locations refreshed');
+    }
+
+    let isFullscreen = false;
+    function toggleFullscreenMap() {
+      const section = document.getElementById('map-section');
+      const viewport = document.getElementById('map-viewport');
+      const label = document.getElementById('fullscreen-label');
+      isFullscreen = !isFullscreen;
+      if (isFullscreen) {
+        section.classList.add('fixed', 'inset-4', 'z-50', 'shadow-2xl');
+        viewport.classList.remove('h-96');
+        viewport.classList.add('flex-1');
+        label.textContent = 'Exit Full-screen';
+      } else {
+        section.classList.remove('fixed', 'inset-4', 'z-50', 'shadow-2xl');
+        viewport.classList.add('h-96');
+        viewport.classList.remove('flex-1');
+        label.textContent = 'Full-screen';
+      }
+    }
+
+    function renderBusOverviewCards() {
+      const grid = document.getElementById('bus-overview-grid');
+      grid.innerHTML = busesData.map(bus => {
+        const isOnline = bus.status === 'Online';
+        const statusBadge = isOnline
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="w-1.5 h-1.5 rounded-full bg-success"></span><span data-design-text-token="label-md">Online</span></span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-offline-container text-on-offline-container font-label text-label-md"><span class="w-1.5 h-1.5 rounded-full bg-offline"></span><span data-design-text-token="label-md">Offline</span></span>`;
+        return `
+          <div role="button" tabindex="0" onclick="openBusDetail('${bus.id}')" onkeydown="if(event.key==='Enter')openBusDetail('${bus.id}')"
+            data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive"
+            class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col justify-between gap-gutter-sm hover:border-primary hover:shadow-sm transition-all duration-state-change cursor-pointer h-full">
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${bus.number}</h3>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">${bus.reg}</p>
+              </div>
+              ${statusBadge}
+            </header>
+            <div class="flex flex-col gap-1">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">${bus.type} Trip</p>
+            </div>
+            <footer class="pt-2 border-t border-outline-variant flex items-center justify-between text-body-sm tabular-nums">
+              <span data-design-text-token="body-sm" class="text-on-surface-variant">Boarded: <strong class="text-on-surface">${bus.boarded} / ${bus.total}</strong></span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">ETA ${bus.eta}</span>
+            </footer>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBusDetail(busId) {
+      const bus = busesData.find(b => b.id === busId);
+      if (!bus) return;
+      document.getElementById('detail-bus-title').textContent = `${bus.number} — ${bus.trip}`;
+      document.getElementById('detail-bus-reg').textContent = bus.reg;
+      document.getElementById('detail-bus-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-body-sm">
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant">
+            <span class="block text-on-surface-variant font-label text-label-md">Status</span>
+            <span class="font-title text-title-sm text-on-surface">${bus.status} (${bus.type})</span>
+          </div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant">
+            <span class="block text-on-surface-variant font-label text-label-md">ETA to School</span>
+            <span class="font-title text-title-sm text-primary tabular-nums">${bus.eta}</span>
+          </div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant">
+            <span class="block text-on-surface-variant font-label text-label-md">Boarded Students</span>
+            <span class="font-title text-title-sm text-on-surface tabular-nums">${bus.boarded} / ${bus.total}</span>
+          </div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant">
+            <span class="block text-on-surface-variant font-label text-label-md">Current Location</span>
+            <span class="font-title text-title-sm text-on-surface">${bus.location}</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('bus-detail-dialog').showModal();
+    }
+
+    function openQuickSearch() {
+      const dlg = document.getElementById('quick-search-dialog');
+      document.getElementById('quick-search-input').value = '';
+      filterQuickSearch('');
+      dlg.showModal();
+    }
+
+    function filterQuickSearch(q) {
+      const query = q.trim().toLowerCase();
+      const matches = busesData.filter(b => b.number.toLowerCase().includes(query) || b.trip.toLowerCase().includes(query) || b.reg.toLowerCase().includes(query));
+      const container = document.getElementById('quick-search-results');
+      if (matches.length === 0) {
+        container.innerHTML = `<p class="p-4 text-body-sm text-on-surface-variant text-center">No matching buses found.</p>`;
+        return;
+      }
+      container.innerHTML = matches.map(b => `
+        <button type="button" onclick="document.getElementById('quick-search-dialog').close(); openBusDetail('${b.id}')" class="w-full px-3 py-2.5 flex items-center justify-between hover:bg-surface-container-low rounded text-left">
+          <div>
+            <p class="font-title text-title-sm text-on-surface">${b.number} · ${b.trip}</p>
+            <p class="font-mono text-mono-sm text-on-surface-variant">${b.reg}</p>
+          </div>
+          <span class="font-label text-label-md text-primary">View</span>
+        </button>
+      `).join('');
+    }
+
+    function handleLogout() {
+      showToast('Signed out of Oakridge Admin Portal');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-lg bg-primary-navy text-on-primary-navy shadow-lg flex items-center gap-2.5 font-body text-body-sm transition-opacity duration-surface-enter';
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-success" aria-hidden="true"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 200);
+      }, 2800);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMapMarkers();
+      renderBusOverviewCards();
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

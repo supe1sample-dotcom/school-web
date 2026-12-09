@@ -1,0 +1,172 @@
+export type AppRoute =
+  | 'dashboard'
+  | 'students'
+  | 'buses'
+  | 'conductors'
+  | 'trips'
+  | 'live-tracking'
+  | 'attendance'
+  | 'routes'
+  | 'import-export'
+  | 'import-export-excel'
+  | 'alerts'
+  | 'settings'
+  | 'login'
+  | 'forgot-password'
+  | 'reset-password';
+
+export type BusStatus = 'Online' | 'Inactive' | 'Offline';
+export type TripType = 'Pickup' | 'Drop';
+export type TripStatus = 'Active' | 'Scheduled' | 'Completed' | 'Cancelled';
+export type AttendanceStatus = 'Present (Boarded)' | 'Yet to Board' | 'Absent';
+export type AlertType =
+  | 'GPS Problem'
+  | 'Bus Inactive'
+  | 'Bus Reconnected'
+  | 'Trip Started'
+  | 'Trip Ended'
+  | 'Attendance Pending'
+  | 'Attendance Synced';
+
+export interface Student {
+  id: string;
+  school_id: string;
+  name: string;
+  adm: string;
+  grade: string;
+  section: string;
+  bus: string;
+  stop: string;
+  parent: string;
+  phone: string;
+}
+
+export interface Bus {
+  id: string;
+  school_id: string;
+  number: string;
+  reg: string;
+  device: string;
+  capacity: number;
+  status: BusStatus;
+  location: string;
+  etaMinutes: number | null;
+  x: number;
+  y: number;
+  telemetrySource: 'Simulated Telemetry' | 'Last Known Position';
+  lastPing: string;
+}
+
+export interface Conductor {
+  id: string;
+  school_id: string;
+  name: string;
+  phone: string;
+  bus: string;
+  status: 'Active' | 'Disabled';
+  history: string[];
+}
+
+export interface Trip {
+  id: string;
+  school_id: string;
+  name: string;
+  type: TripType;
+  route: string;
+  bus: string;
+  conductor: string;
+  status: TripStatus;
+  scheduledTime: string;
+  date: string;
+}
+
+export interface RouteStop {
+  id: string;
+  name: string;
+  timeOffset: string;
+  distanceKm: number;
+  x: number;
+  y: number;
+}
+
+export interface RouteInfo {
+  id: string;
+  school_id: string;
+  name: string;
+  type: 'Pickup & Drop' | 'Pickup Only' | 'Drop Only';
+  bus: string;
+  assignedTrips: string;
+  distanceKm: number;
+  color: string;
+  stops: RouteStop[];
+}
+
+export interface AttendanceRecord {
+  id: string;
+  school_id: string;
+  studentId: string;
+  adm: string;
+  name: string;
+  grade: string;
+  section: string;
+  bus: string;
+  date: string;
+  status: AttendanceStatus;
+  time: string;
+  synced: boolean;
+}
+
+export interface OfflineAttendanceMutation {
+  id: string;
+  school_id: string;
+  studentId: string;
+  date: string;
+  status: AttendanceStatus;
+  time: string;
+  queuedAt: string;
+}
+
+export interface HistoricalAlert {
+  id: string;
+  school_id: string;
+  title: string;
+  desc: string;
+  bus: string;
+  date: string;
+  time: string;
+  type: AlertType;
+}
+
+export interface AdminProfile {
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  initials: string;
+}
+
+export interface SchoolProfile {
+  school_id: string;
+  name: string;
+  address: string;
+}
+
+export interface AccountPreferences {
+  delayAlerts: boolean;
+  dailySyncSummary: boolean;
+  telemetryStreamEnabled: boolean;
+  simulateOfflineAttendance: boolean;
+}
+
+export interface AuthState {
+  isAuthenticated: boolean;
+  schoolCode: string;
+  username: string;
+  rememberMe: boolean;
+}
+
+export interface ToastItem {
+  id: string;
+  message: string;
+  variant: 'success' | 'warning' | 'error' | 'info';
+}

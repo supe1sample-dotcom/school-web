@@ -1,0 +1,402 @@
+TASK: MAKE MY EXISTING SCHOOL BUS TRACKING SYSTEM UI FULLY FUNCTIONAL
+I have already generated the complete UI for my School Bus Tracking System. Your job is to convert this existing UI into a fully functional frontend.
+IMPORTANT: Do not redesign, replace, simplify, or unnecessarily modify my existing UI. Preserve the current design exactly as much as possible. Your main task is functionality.
+1. FIRST, ANALYZE THE ENTIRE PROJECT
+Before changing anything:
+
+
+Inspect the complete project folder.
+
+Identify the framework, libraries, components, pages, and routing structure.
+
+Understand the existing UI and its navigation.
+
+Identify every button, link, icon, dropdown, form, table, chart, modal, tab, filter, and interactive element.
+
+Identify elements that currently do nothing.
+
+Check whether responsive layouts already exist.
+
+Create a list of all pages and their required interactions.
+Do not start randomly modifying files.
+2. MAKE ALL NAVIGATION WORK
+Implement working navigation for:
+
+
+Sidebar menu items
+
+Dashboard navigation
+
+Header navigation
+
+Back buttons
+
+Breadcrumbs
+
+Tabs
+
+Cards that open detail pages
+
+View All buttons
+
+Table row click actions
+
+Dropdown navigation
+
+Mobile navigation menu
+Requirements:
+
+
+Clicking a sidebar item must open the correct page.
+
+The active page must be highlighted.
+
+Browser back and forward buttons must work.
+
+Page refresh must not break navigation.
+
+No broken routes or blank pages.
+
+Scrolling should work correctly on every page.
+3. MAKE EVERY BUTTON FUNCTIONAL
+Inspect every button in the entire application.
+Implement the correct action for each button, including:
+
+
+Add
+
+Edit
+
+Delete
+
+Save
+
+Cancel
+
+Submit
+
+Search
+
+Filter
+
+Sort
+
+Refresh
+
+Export
+
+Import
+
+Download
+
+Upload
+
+View Details
+
+View All
+
+Start Trip
+
+End Trip
+
+Close
+
+Reset
+
+Logout
+Rules:
+
+
+No decorative button should appear functional while doing nothing.
+
+Every action must produce the expected result.
+
+Show confirmation dialogs before destructive actions.
+
+Show success and error messages.
+
+Disable buttons when an action is invalid or unavailable.
+
+Prevent duplicate submissions.
+4. MAKE ALL FORMS WORK
+Every form must support:
+
+
+User input
+
+Required-field validation
+
+Correct input types
+
+Dropdown selection
+
+Error messages
+
+Save functionality
+
+Cancel functionality
+
+Reset functionality where applicable
+After saving:
+
+
+Update the relevant table or card.
+
+Update dashboard statistics.
+
+Show a success message.
+
+Preserve the changes when the page is refreshed.
+5. MAKE TABLES FUNCTIONAL
+Every table must support the features shown in the existing UI:
+
+
+Search
+
+Filters
+
+Sorting
+
+Pagination
+
+Row selection, where applicable
+
+View details
+
+Edit
+
+Delete
+
+Empty state
+
+Loading state
+All changes must reflect in the rest of the application.
+6. MAKE CHARTS AND DASHBOARD FUNCTIONAL
+All dashboard charts must use actual chart components.
+Implement:
+
+
+Pie charts
+
+Doughnut charts
+
+Bar charts
+
+Line charts
+
+Tooltips
+
+Legends
+
+Date filters
+
+Chart data updates
+Dashboard KPI cards must calculate values from the same dataset.
+When a student is added, edited, or deleted, update student statistics.
+When a bus is added, edited, or deleted, update bus statistics.
+When a trip starts or ends, update trip statistics.
+Attendance changes must update attendance charts and counts.
+Do not use unrelated hardcoded numbers in different parts of the dashboard.
+7. MAKE MODALS AND DROPDOWNS WORK
+Implement all existing:
+
+
+Confirmation modals
+
+Add/edit modals
+
+Detail modals
+
+Profile dropdowns
+
+Notification dropdowns
+
+Filter dropdowns
+
+Date pickers
+
+Select menus
+
+Tabs
+
+Expand/collapse sections
+Ensure clicking outside, pressing Escape, and closing buttons work appropriately.
+8. IMPLEMENT THE SCHOOL BUS SYSTEM LOGIC
+Respect these fixed project requirements.
+School Dashboard
+
+
+Student management: Add, view, edit, delete, search and filter students.
+
+Bus management: Add, view, edit and delete buses.
+
+Trip management: View scheduled, active and completed trips.
+
+Live tracking: Display bus locations on the map.
+
+Attendance: Display student attendance records.
+
+Conductors: Add, view, edit and manage conductors.
+
+Routes: View-only. Do not add, edit or delete routes or stops.
+
+Alerts: Display historical events only. Do not add read/unread status or acknowledgement functionality.
+
+Settings: Make available profile, school and account settings functional.
+Critical Rules
+
+
+Only one active trip per bus.
+
+Trip start and end are controlled by the Bus App, not the School Dashboard.
+
+Attendance updates must reflect across the application.
+
+All school data must be isolated using school_id.
+
+Offline attendance must be stored and synchronized when connectivity returns.
+
+ETA must update continuously when live GPS data is available.
+
+Never display fake live GPS as real GPS.
+9. IMPLEMENT SEARCH, FILTERS AND SCROLLING
+Ensure:
+
+
+Search works on every relevant page.
+
+Filters actually change displayed records.
+
+Reset filters restores the original dataset.
+
+Tables and long pages scroll properly.
+
+Sidebar scrolling works if its content exceeds screen height.
+
+Header behavior matches the existing design.
+
+No content is hidden behind fixed headers or sidebars.
+
+Mobile scrolling works correctly.
+
+No unwanted horizontal overflow.
+10. DATA MANAGEMENT
+If the backend is not connected yet:
+
+
+Use a centralized data store.
+
+Use realistic sample data.
+
+Persist changes using localStorage for the frontend demonstration.
+
+Keep data models organized.
+
+Ensure updates are reflected across pages.
+
+Avoid duplicating the same data in different components.
+Structure the code so that localStorage can later be replaced with REST API calls without rewriting the entire frontend.
+Do not pretend localStorage is a production backend.
+11. RESPONSIVE FUNCTIONALITY
+Test the entire UI on:
+
+
+Desktop
+
+Laptop
+
+Tablet
+
+Mobile
+Ensure:
+
+
+Sidebar adapts correctly.
+
+Tables remain usable.
+
+Forms fit the screen.
+
+Modals fit the screen.
+
+Charts resize correctly.
+
+Navigation works on mobile.
+
+No overlapping elements.
+
+No broken layouts.
+12. CODE QUALITY
+
+
+Reuse existing components.
+
+Avoid unnecessary duplicate code.
+
+Use clean folder organization.
+
+Use reusable functions and hooks.
+
+Keep components manageable.
+
+Avoid unnecessary dependencies.
+
+Fix console errors and warnings.
+
+Do not remove existing features.
+
+Do not replace the entire project with a new template.
+13. TEST EVERY INTERACTION
+After implementation, test every page.
+Create a checklist and verify:
+
+
+All sidebar links work.
+
+All buttons work.
+
+All forms save correctly.
+
+All validations work.
+
+All tables work.
+
+All searches and filters work.
+
+All charts display correct data.
+
+All modals open and close.
+
+All dropdowns work.
+
+All pages scroll correctly.
+
+Browser refresh works.
+
+Data persists after refresh.
+
+Responsive layouts work.
+
+No broken links.
+
+No console errors.
+Do not mark an item complete unless you have actually tested it.
+14. FINAL REQUIREMENT
+Work directly on my existing project files.
+Do not just explain what needs to be done. Implement the functionality.
+Do not stop after making the dashboard work. Complete the entire UI, including every page and every interaction.
+At the end, provide:
+
+
+Summary of completed functionality.
+
+List of files created or modified.
+
+List of features that are still incomplete.
+
+Any errors that could not be fixed.
+
+Exact commands to run the project.
+
+Instructions for testing the application.
+MOST IMPORTANT: Preserve my existing UI design and make the entire application functional. Do not skip pages or leave buttons non-functional. You can hotlink images from the html

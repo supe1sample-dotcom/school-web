@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications &amp; Alerts — Oakridge School Transit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c6c8c08a5344eec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#0F3554',
+        'on-primary-navy': '#FFFFFF',
+        'primary': '#1E6FA8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#0F3554',
+        'secondary': '#0F3554',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0F2FE',
+        'on-secondary-container': '#0F3554',
+        'background': '#EEF2F7',
+        'on-background': '#182736',
+        'surface': '#FFFFFF',
+        'on-surface': '#182736',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#576779',
+        'outline': '#CBD5E1',
+        'outline-variant': '#D5DEE8',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#157F3D',
+        'offline': '#94A3B8',
+        'on-offline': '#182736',
+        'offline-container': '#F1F5F9',
+        'on-offline-container': '#576779',
+        'warning': '#B35209',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B35209',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#CB2323',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen antialiased">
+
+  <aside class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-primary-navy text-on-primary-navy hidden lg:flex flex-col justify-between">
+    <div class="flex flex-col overflow-y-auto">
+      <div class="h-16 px-gutter-md flex items-center gap-3 border-b border-on-primary-navy/10 shrink-0">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0"><i data-lucide="bus" class="w-5 h-5"></i></div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Oakridge Academy</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">SCH-OAK-2026</p>
+        </div>
+      </div>
+      <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="font-label text-label-lg">Dashboard</span></a>
+        <a href="../student-management/StudentManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="users" class="w-4 h-4"></i><span class="font-label text-label-lg">Students</span></a>
+        <a href="../bus-management/BusManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bus-front" class="w-4 h-4"></i><span class="font-label text-label-lg">Buses</span></a>
+        <a href="../conductor-management/ConductorManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="user-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Conductors</span></a>
+        <a href="../trip-management/TripManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="route" class="w-4 h-4"></i><span class="font-label text-label-lg">Trips</span></a>
+        <a href="../live-tracking/LiveTracking.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="map-pin" class="w-4 h-4"></i><span class="font-label text-label-lg">Live Tracking</span></a>
+        <a href="../attendance-monitoring/AttendanceMonitoring.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="clipboard-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Attendance</span></a>
+        <a href="../import-export/ImportExportCentre.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="arrow-left-right" class="w-4 h-4"></i><span class="font-label text-label-lg">Import &amp; Export</span></a>
+        <a href="../notifications/NotificationsAlerts.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary text-on-primary"><i data-lucide="bell" class="w-4 h-4"></i><span class="font-label text-label-lg">Notifications</span></a>
+        <a href="../reports/ReportsAnalytics.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span class="font-label text-label-lg">Reports</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="settings" class="w-4 h-4"></i><span class="font-label text-label-lg">Settings</span></a>
+      </nav>
+    </div>
+    <div class="p-3 border-t border-on-primary-navy/10 shrink-0">
+      <div class="flex items-center gap-3 px-2 py-1.5">
+        <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label text-label-md">EB</div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Dr. Evelyn Brooks</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">Transport Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="min-h-screen flex flex-col lg:pl-64">
+    <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="hidden sm:inline font-body text-body-sm text-on-surface-variant">Oakridge International School</span>
+        <span class="hidden sm:inline text-on-surface-variant">/</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Alerts</span>
+      </div>
+      <span class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">SCH-204</span>
+    </header>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-5xl w-full mx-auto">
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Alerts &amp; Event History</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Chronological log of bus, GPS, trip, and attendance events.</p>
+      </div>
+
+      <section class="bg-surface border border-outline-variant rounded-xl p-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="al-date" class="block font-label text-label-md text-on-surface-variant mb-1">Date</label>
+          <input id="al-date" type="date" value="2026-12-08" onchange="renderAlerts()" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md">
+        </div>
+        <div>
+          <label for="al-bus" class="block font-label text-label-md text-on-surface-variant mb-1">Bus Number</label>
+          <select id="al-bus" onchange="renderAlerts()" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md">
+            <option value>All Buses</option>
+            <option value="Bus 04">Bus 04</option>
+            <option value="Bus 08">Bus 08</option>
+            <option value="Bus 14">Bus 14</option>
+            <option value="Bus 21">Bus 21</option>
+          </select>
+        </div>
+        <div>
+          <label for="al-type" class="block font-label text-label-md text-on-surface-variant mb-1">Alert Type</label>
+          <select id="al-type" onchange="renderAlerts()" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md">
+            <option value>All Event Types</option>
+            <option value="GPS Problem">GPS Problem</option>
+            <option value="Bus Inactive">Bus Inactive</option>
+            <option value="Bus Reconnected">Bus Reconnected</option>
+            <option value="Trip Started">Trip Started</option>
+            <option value="Trip Ended">Trip Ended</option>
+            <option value="Attendance Pending">Attendance Pending</option>
+          </select>
+        </div>
+      </section>
+
+      <section id="alerts-list" class="bg-surface border border-outline-variant rounded-xl divide-y divide-outline-variant"></section>
+    </main>
+  </div>
+
+  <script>
+    const alerts = [
+      { title: 'GPS problem on Bus 14', desc: 'Location updates paused near Cedar Avenue.', bus: 'Bus 14', date: '2026-12-08', time: '07:48 AM', type: 'GPS Problem', tone: 'bg-error-container text-on-error-container' },
+      { title: 'Attendance pending for Bus 08', desc: 'Morning Pickup has 4 unmarked students.', bus: 'Bus 08', date: '2026-12-08', time: '07:41 AM', type: 'Attendance Pending', tone: 'bg-warning-container text-on-warning-container' },
+      { title: 'Bus 04 reconnected', desc: 'Telematics unit resumed live updates.', bus: 'Bus 04', date: '2026-12-08', time: '07:32 AM', type: 'Bus Reconnected', tone: 'bg-success-container text-on-success-container' },
+      { title: 'Trip started: Morning Pickup', desc: 'Bus 04 departed depot with conductor Ramesh Kumar.', bus: 'Bus 04', date: '2026-12-08', time: '07:15 AM', type: 'Trip Started', tone: 'bg-primary-container text-on-primary-container' },
+      { title: 'Bus 21 inactive during scheduled window', desc: 'No telemetry ping received since 07:05 AM.', bus: 'Bus 21', date: '2026-12-08', time: '07:10 AM', type: 'Bus Inactive', tone: 'bg-warning-container text-on-warning-container' },
+      { title: 'Trip ended: Afternoon Drop', desc: 'Bus 08 completed all drop stops.', bus: 'Bus 08', date: '2026-12-07', time: '04:05 PM', type: 'Trip Ended', tone: 'bg-offline-container text-on-offline-container' }
+    ];
+
+    function renderAlerts() {
+      const bus = document.getElementById('al-bus').value;
+      const type = document.getElementById('al-type').value;
+      const list = alerts.filter(a => (!bus || a.bus === bus) && (!type || a.type === type));
+      document.getElementById('alerts-list').innerHTML = list.length === 0
+        ? `<p class="p-6 text-center text-body-sm text-on-surface-variant">No events match the selected filters.</p>`
+        : list.map(a => `
+          <div class="p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-title text-title-sm text-on-surface">${a.title}</p>
+              <p class="font-body text-body-sm text-on-surface-variant">${a.desc}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 text-body-sm">
+              <span class="font-mono text-mono-sm text-on-surface">${a.bus}</span>
+              <span class="text-on-surface-variant tabular-nums">${a.date} · ${a.time}</span>
+              <span class="px-2.5 py-0.5 rounded-full ${a.tone} font-label text-label-md">${a.type}</span>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { renderAlerts(); lucide.createIcons(); });
+  </script>
+
+
+</body></html>

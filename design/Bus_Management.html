@@ -1,0 +1,537 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bus Management — Oakridge School Transit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c6c8c08a5344eec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#0F3554',
+        'on-primary-navy': '#FFFFFF',
+        'primary': '#1E6FA8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#0F3554',
+        'secondary': '#0F3554',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0F2FE',
+        'on-secondary-container': '#0F3554',
+        'background': '#EEF2F7',
+        'on-background': '#182736',
+        'surface': '#FFFFFF',
+        'on-surface': '#182736',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#576779',
+        'outline': '#CBD5E1',
+        'outline-variant': '#D5DEE8',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#157F3D',
+        'offline': '#94A3B8',
+        'on-offline': '#182736',
+        'offline-container': '#F1F5F9',
+        'on-offline-container': '#576779',
+        'warning': '#B35209',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B35209',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#CB2323',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen antialiased">
+
+  <div id="mobile-backdrop" class="fixed inset-0 z-40 bg-primary-navy/40 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <!-- Fixed Left Sidebar -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-primary-navy text-on-primary-navy flex flex-col justify-between transition-transform duration-surface-enter -translate-x-full lg:translate-x-0">
+    <div class="flex flex-col">
+      <div class="h-16 px-gutter-md flex items-center gap-3 border-b border-on-primary-navy/10">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <i data-lucide="bus" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div class="sidebar-label min-w-0">
+          <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-navy truncate">Oakridge Academy</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary-navy/70 truncate">Transit Admin</p>
+        </div>
+      </div>
+
+      <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Dashboard</span>
+        </a>
+        <a href="../student-management/StudentManagement.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="users" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Students</span>
+        </a>
+        <a href="../bus-management/BusManagement.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary transition-colors duration-state-change">
+          <i data-lucide="bus-front" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Buses</span>
+        </a>
+        <a href="../live-tracking/LiveTracking.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="map-pin" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Live Tracking</span>
+        </a>
+        <a href="../attendance-monitoring/AttendanceMonitoring.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="clipboard-check" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Attendance</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary-navy/80 hover:bg-surface/10 hover:text-on-primary-navy transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-on-primary-navy/10 flex flex-col gap-2">
+      <div class="flex items-center gap-3 px-2 py-2">
+        <div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 font-label text-label-md">EB</div>
+        <div class="sidebar-label min-w-0">
+          <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-primary-navy truncate">Dr. Evelyn Brooks</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-primary-navy/70 truncate">Transport Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Shell -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:pl-64 transition-[padding] duration-surface-enter">
+    <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+          <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+        <div class="flex items-center gap-2 min-w-0">
+          <span data-design-text-token="body-sm" class="hidden sm:inline font-body text-body-sm text-on-surface-variant">Oakridge Academy</span>
+          <span class="hidden sm:inline text-on-surface-variant">/</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Bus Management</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative">
+          <button type="button" id="notif-btn" onclick="toggleDropdown(&#39;notif-menu&#39;)" aria-label="Notifications" class="relative p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface">
+            <i data-lucide="bell" class="w-5 h-5" aria-hidden="true"></i>
+            <span class="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-error text-on-error font-label text-label-sm tabular-nums">3</span>
+          </button>
+          <div id="notif-menu" class="hidden absolute right-0 mt-2 w-80 bg-surface border border-outline-variant rounded-lg shadow-lg z-50 overflow-hidden">
+            <div class="px-4 py-3 border-b border-outline-variant font-title text-title-sm text-on-surface">Notifications</div>
+            <a href="../live-tracking/LiveTracking.html" class="block px-4 py-3 hover:bg-surface-container-low">
+              <p class="font-title text-title-sm text-on-surface">Bus 07 running 6 min behind schedule</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Cedar Avenue · 4m ago</p>
+            </a>
+          </div>
+        </div>
+        <div class="relative">
+          <button type="button" id="profile-btn" onclick="toggleDropdown(&#39;profile-menu&#39;)" class="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded hover:bg-surface-container">
+            <div class="w-8 h-8 rounded-full bg-primary-navy text-on-primary-navy flex items-center justify-center font-label text-label-md">EB</div>
+            <span data-design-text-token="label-lg" class="hidden md:inline font-label text-label-lg text-on-surface">Dr. Evelyn Brooks</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-variant" aria-hidden="true"></i>
+          </button>
+          <div id="profile-menu" class="hidden absolute right-0 mt-2 w-48 bg-surface border border-outline-variant rounded-lg shadow-lg z-50 py-1">
+            <a href="../settings/Settings.html" class="block px-4 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low">My Profile</a>
+            <a href="../settings/Settings.html" class="block px-4 py-2 font-body text-body-md text-on-surface hover:bg-surface-container-low">Settings</a>
+            <button type="button" onclick="showToast(&#39;Signed out&#39;)" class="w-full text-left px-4 py-2 font-body text-body-md text-error hover:bg-error-container/50">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-7xl w-full mx-auto">
+
+      <!-- A. Header -->
+      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Bus Management</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Manage your school&#39;s transportation fleet.</p>
+        </div>
+        <button type="button" onclick="openBusModal()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-on-primary-container transition-colors self-start sm:self-auto">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Add New Bus</span>
+        </button>
+      </section>
+
+      <!-- B. Status Filter Buttons -->
+      <section aria-label="Filter buses by status" class="flex flex-wrap items-center gap-2">
+        <button type="button" data-status-filter="All" onclick="setStatusFilter(&#39;All&#39;)" class="status-filter-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-primary bg-primary text-on-primary font-label text-label-md transition-colors">
+          <span>All</span>
+          <span id="count-all" class="px-1.5 py-0.5 rounded-full bg-surface text-primary text-label-sm tabular-nums">8</span>
+        </button>
+        <button type="button" data-status-filter="Online" onclick="setStatusFilter(&#39;Online&#39;)" class="status-filter-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors">
+          <span class="w-2 h-2 rounded-full bg-success"></span>
+          <span>Online</span>
+          <span id="count-online" class="px-1.5 py-0.5 rounded-full bg-success-container text-on-success-container text-label-sm tabular-nums">6</span>
+        </button>
+        <button type="button" data-status-filter="Inactive" onclick="setStatusFilter(&#39;Inactive&#39;)" class="status-filter-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors">
+          <span class="w-2 h-2 rounded-full bg-warning"></span>
+          <span>Inactive</span>
+          <span id="count-inactive" class="px-1.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-label-sm tabular-nums">1</span>
+        </button>
+        <button type="button" data-status-filter="Offline" onclick="setStatusFilter(&#39;Offline&#39;)" class="status-filter-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors">
+          <span class="w-2 h-2 rounded-full bg-offline"></span>
+          <span>Offline</span>
+          <span id="count-offline" class="px-1.5 py-0.5 rounded-full bg-offline-container text-on-offline-container text-label-sm tabular-nums">1</span>
+        </button>
+      </section>
+
+      <!-- C. Bus Listing Grid -->
+      <section id="bus-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch"></section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Bus Modal -->
+  <dialog id="bus-form-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-lg p-0 backdrop:bg-primary-navy/40">
+    <header class="flex items-start justify-between px-gutter-lg py-gutter-md border-b border-outline-variant">
+      <div>
+        <h2 id="bus-modal-title" class="font-title text-title-md text-on-surface">Add New Bus</h2>
+        <p class="font-body text-body-sm text-on-surface-variant">Configure vehicle registration and Bus App device pairing.</p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;bus-form-dialog&#39;).close()" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </header>
+    <form onsubmit="saveBus(event)" class="p-gutter-lg max-h-[65vh] overflow-y-auto flex flex-col gap-4">
+      <input type="hidden" id="bus-edit-index" value="-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block font-label text-label-md text-on-surface mb-1">Bus Number *</label>
+          <input id="b-number" type="text" required class="w-full rounded border border-outline-variant px-3 py-2 text-body-md" placeholder="Bus 09">
+        </div>
+        <div>
+          <label class="block font-label text-label-md text-on-surface mb-1">Registration Number *</label>
+          <input id="b-reg" type="text" required class="w-full rounded border border-outline-variant px-3 py-2 font-mono text-mono-sm" placeholder="KA-01-SB-9012">
+        </div>
+      </div>
+      <div>
+        <label class="block font-label text-label-md text-on-surface mb-1">Assigned School *</label>
+        <input id="b-school" type="text" required value="Oakridge Academy" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md bg-surface-container-low">
+      </div>
+      <div>
+        <label class="block font-label text-label-md text-on-surface mb-1">Bus App Device / Account Association *</label>
+        <input id="b-device" type="text" required class="w-full rounded border border-outline-variant px-3 py-2 font-mono text-mono-sm" placeholder="BUS-APP-DEV-09">
+      </div>
+      <div>
+        <label class="block font-label text-label-md text-on-surface mb-1">Assigned Students Count *</label>
+        <input id="b-total" type="number" min="1" max="80" required value="36" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md tabular-nums">
+      </div>
+      <footer class="flex items-center justify-end gap-2 pt-3 border-t border-outline-variant">
+        <button type="button" onclick="document.getElementById(&#39;bus-form-dialog&#39;).close()" class="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container">Save Bus</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Bus Details Drawer/Modal -->
+  <dialog id="bus-view-dialog" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-md p-0 backdrop:bg-primary-navy/40">
+    <header class="flex items-start justify-between px-gutter-lg py-gutter-md border-b border-outline-variant">
+      <div>
+        <h2 id="bv-title" class="font-title text-title-md text-on-surface">Bus Details</h2>
+        <p id="bv-reg" class="font-mono text-mono-sm text-on-surface-variant"></p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;bus-view-dialog&#39;).close()" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </header>
+    <div id="bv-body" class="p-gutter-lg flex flex-col gap-3 text-body-sm"></div>
+    <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-container-low flex justify-end">
+      <button type="button" onclick="document.getElementById(&#39;bus-view-dialog&#39;).close()" class="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg">Close</button>
+    </footer>
+  </dialog>
+
+  <!-- Delete Bus Confirmation Dialog -->
+  <dialog id="bus-delete-dialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-md p-0 backdrop:bg-primary-navy/40">
+    <header class="px-gutter-lg pt-gutter-lg pb-2">
+      <h2 id="bd-title" class="font-title text-title-md text-on-surface">Delete Bus?</h2>
+    </header>
+    <div class="px-gutter-lg pb-gutter-lg">
+      <p id="bd-msg" class="font-body text-body-md text-on-surface-variant"></p>
+    </div>
+    <footer class="flex items-center justify-end gap-2 px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-container-low">
+      <button type="button" onclick="document.getElementById(&#39;bus-delete-dialog&#39;).close()" class="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg">Cancel</button>
+      <button id="bd-confirm-btn" type="button" onclick="confirmDeleteBus()" class="px-4 py-2 rounded bg-error text-on-error font-label text-label-lg">Delete Bus</button>
+    </footer>
+  </dialog>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    let buses = [
+      { id: 'BUS-01', number: 'Bus 01', reg: 'KA-01-SB-1024', school: 'Oakridge Academy', device: 'BUS-APP-DEV-01', trip: 'Oakwood Loop', type: 'Pickup', status: 'Online', activeTrip: true, boarded: 38, total: 42, eta: '4 min' },
+      { id: 'BUS-02', number: 'Bus 02', reg: 'KA-01-SB-2048', school: 'Oakridge Academy', device: 'BUS-APP-DEV-02', trip: 'Maple Grove East', type: 'Pickup', status: 'Online', activeTrip: true, boarded: 34, total: 40, eta: '7 min' },
+      { id: 'BUS-03', number: 'Bus 03', reg: 'KA-01-SB-3105', school: 'Oakridge Academy', device: 'BUS-APP-DEV-03', trip: 'Cedar Park Express', type: 'Pickup', status: 'Online', activeTrip: true, boarded: 29, total: 36, eta: '11 min' },
+      { id: 'BUS-04', number: 'Bus 04', reg: 'KA-01-SB-4412', school: 'Oakridge Academy', device: 'BUS-APP-DEV-04', trip: 'North Ridge Route', type: 'Pickup', status: 'Online', activeTrip: true, boarded: 40, total: 44, eta: '6 min' },
+      { id: 'BUS-05', number: 'Bus 05', reg: 'KA-01-SB-5090', school: 'Oakridge Academy', device: 'BUS-APP-DEV-05', trip: 'Lakeside South', type: 'Drop', status: 'Offline', activeTrip: false, boarded: 0, total: 38, eta: '—' },
+      { id: 'BUS-06', number: 'Bus 06', reg: 'KA-01-SB-6118', school: 'Oakridge Academy', device: 'BUS-APP-DEV-06', trip: 'Riverview West', type: 'Pickup', status: 'Online', activeTrip: true, boarded: 31, total: 36, eta: '9 min' },
+      { id: 'BUS-07', number: 'Bus 07', reg: 'KA-01-SB-7230', school: 'Oakridge Academy', device: 'BUS-APP-DEV-07', trip: 'Highland Hills', type: 'Pickup', status: 'Online', activeTrip: true, boarded: 27, total: 35, eta: '14 min' },
+      { id: 'BUS-08', number: 'Bus 08', reg: 'KA-01-SB-8341', school: 'Oakridge Academy', device: 'BUS-APP-DEV-08', trip: 'Central Park Shuttle', type: 'Drop', status: 'Inactive', activeTrip: false, boarded: 0, total: 0, eta: '—' }
+    ];
+    let deleteBusId = null;
+    let activeStatusFilter = 'All';
+
+    function toggleSidebar() {
+      if (window.innerWidth < 1024) { toggleMobileSidebar(true); return; }
+      const sidebar = document.getElementById('sidebar');
+      const shell = document.getElementById('app-shell');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const collapsed = sidebar.classList.contains('w-64');
+      sidebar.classList.toggle('w-64', !collapsed);
+      sidebar.classList.toggle('w-[72px]', collapsed);
+      shell.classList.toggle('lg:pl-64', !collapsed);
+      shell.classList.toggle('lg:pl-[72px]', collapsed);
+      labels.forEach(el => el.classList.toggle('hidden', collapsed));
+    }
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleDropdown(id) {
+      const other = id === 'notif-menu' ? 'profile-menu' : 'notif-menu';
+      document.getElementById(other).classList.add('hidden');
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function updateBusStats() {
+      const online = buses.filter(b => b.status === 'Online').length;
+      const inactive = buses.filter(b => b.status === 'Inactive').length;
+      const offline = buses.filter(b => b.status === 'Offline').length;
+      document.getElementById('count-all').textContent = buses.length;
+      document.getElementById('count-online').textContent = online;
+      document.getElementById('count-inactive').textContent = inactive;
+      document.getElementById('count-offline').textContent = offline;
+    }
+
+    function setStatusFilter(status) {
+      activeStatusFilter = status;
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.statusFilter === status;
+        btn.classList.toggle('bg-primary', isActive);
+        btn.classList.toggle('text-on-primary', isActive);
+        btn.classList.toggle('border-primary', isActive);
+        btn.classList.toggle('bg-surface', !isActive);
+        btn.classList.toggle('text-on-surface', !isActive);
+        btn.classList.toggle('border-outline-variant', !isActive);
+        btn.classList.toggle('hover:bg-surface-container-low', !isActive);
+      });
+      renderBusGrid();
+    }
+
+    function renderBusGrid() {
+      const grid = document.getElementById('bus-grid');
+      const visibleBuses = activeStatusFilter === 'All'
+        ? buses
+        : buses.filter(b => b.status === activeStatusFilter);
+      if (visibleBuses.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-surface border border-outline-variant rounded-lg p-8 text-center font-body text-body-md text-on-surface-variant">No ${activeStatusFilter.toLowerCase()} buses found.</div>`;
+        return;
+      }
+      grid.innerHTML = visibleBuses.map(b => {
+        let badge = '';
+        if (b.status === 'Online') {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Online</span>`;
+        } else if (b.status === 'Inactive') {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md"><span class="w-1.5 h-1.5 rounded-full bg-warning"></span>Inactive</span>`;
+        } else {
+          badge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-offline-container text-on-offline-container font-label text-label-md"><span class="w-1.5 h-1.5 rounded-full bg-offline"></span>Offline</span>`;
+        }
+        return `
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-start justify-between gap-2">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${b.number}</h3>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">${b.reg}</p>
+              </div>
+              ${badge}
+            </header>
+            <div class="flex flex-col gap-1.5 text-body-sm">
+              <p class="font-body text-body-md text-on-surface">${b.type} Trip</p>
+              <p class="text-on-surface-variant tabular-nums">Boarded: <strong class="text-on-surface">${b.boarded} / ${b.total}</strong></p>
+              <p class="font-mono text-mono-sm text-on-surface-variant">Device: ${b.device}</p>
+            </div>
+            <footer class="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1 min-w-0">
+                <a href="../live-tracking/LiveTracking.html" title="Live Location" aria-label="Live Location for ${b.number}" class="p-1.5 rounded text-on-surface-variant hover:bg-primary-container hover:text-primary transition-colors"><i data-lucide="map-pin" class="w-4 h-4"></i></a>
+                <a href="../student-management/StudentManagement.html" title="Students" aria-label="Students on ${b.number}" class="p-1.5 rounded text-on-surface-variant hover:bg-primary-container hover:text-primary transition-colors"><i data-lucide="users" class="w-4 h-4"></i></a>
+                <a href="../routes-directory/RoutesDirectory.html" class="inline-flex items-center gap-1 px-2 py-1 rounded border border-outline-variant bg-surface hover:bg-primary-container hover:text-primary font-label text-label-sm text-on-surface transition-colors whitespace-nowrap"><i data-lucide="route" class="w-3.5 h-3.5"></i><span>Routes</span></a>
+                <a href="../trip-management/TripManagement.html" class="inline-flex items-center gap-1 px-2 py-1 rounded border border-outline-variant bg-surface hover:bg-primary-container hover:text-primary font-label text-label-sm text-on-surface transition-colors whitespace-nowrap"><i data-lucide="navigation" class="w-3.5 h-3.5"></i><span>Trips</span></a>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" onclick="openBusModal('${b.id}')" title="Edit Bus" aria-label="Edit ${b.number}" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-primary"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button type="button" onclick="askDeleteBus('${b.id}')" title="Delete Bus" aria-label="Delete ${b.number}" class="p-1.5 rounded text-on-surface-variant hover:bg-error-container hover:text-error"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </footer>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openBusModal(id) {
+      if (id) {
+        const idx = buses.findIndex(b => b.id === id);
+        const b = buses[idx];
+        document.getElementById('bus-modal-title').textContent = `Edit ${b.number}`;
+        document.getElementById('bus-edit-index').value = idx;
+        document.getElementById('b-number').value = b.number;
+        document.getElementById('b-reg').value = b.reg;
+        document.getElementById('b-school').value = b.school;
+        document.getElementById('b-device').value = b.device;
+        document.getElementById('b-total').value = b.total;
+      } else {
+        document.getElementById('bus-modal-title').textContent = 'Add New Bus';
+        document.getElementById('bus-edit-index').value = '-1';
+        document.getElementById('b-number').value = '';
+        document.getElementById('b-reg').value = '';
+        document.getElementById('b-school').value = 'Oakridge Academy';
+        document.getElementById('b-device').value = '';
+        document.getElementById('b-total').value = '36';
+      }
+      document.getElementById('bus-form-dialog').showModal();
+    }
+
+    function saveBus(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('bus-edit-index').value);
+      const number = document.getElementById('b-number').value.trim();
+      const reg = document.getElementById('b-reg').value.trim();
+      const school = document.getElementById('b-school').value.trim();
+      const device = document.getElementById('b-device').value.trim();
+      const total = Number(document.getElementById('b-total').value);
+      if (idx === -1) {
+        buses.push({
+          id: `BUS-${Date.now()}`,
+          number, reg, school, device,
+          trip: 'Unassigned Route', type: 'Pickup', status: 'Offline', activeTrip: false, boarded: 0, total, eta: '—'
+        });
+        showToast(`Added ${number}`);
+      } else {
+        buses[idx] = { ...buses[idx], number, reg, school, device, total };
+        showToast(`Updated ${number}`);
+      }
+      document.getElementById('bus-form-dialog').close();
+      updateBusStats();
+      renderBusGrid();
+    }
+
+    function viewBus(id) {
+      const b = buses.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('bv-title').textContent = `${b.number} — ${b.trip}`;
+      document.getElementById('bv-reg').textContent = b.reg;
+      document.getElementById('bv-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Status</span><strong>${b.status}</strong></div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Trip Type</span><strong>${b.type}</strong></div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Boarded / Total</span><strong class="tabular-nums">${b.boarded} / ${b.total}</strong></div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Bus App Device</span><strong class="font-mono">${b.device}</strong></div>
+        </div>
+      `;
+      document.getElementById('bus-view-dialog').showModal();
+    }
+
+    function askDeleteBus(id) {
+      const b = buses.find(x => x.id === id);
+      deleteBusId = id;
+      const confirmBtn = document.getElementById('bd-confirm-btn');
+      if (b.activeTrip) {
+        document.getElementById('bd-title').textContent = `Cannot Delete ${b.number}`;
+        document.getElementById('bd-msg').textContent = `${b.number} currently has an active trip (${b.trip}) with ${b.total} assigned students. End the active trip before deleting.`;
+        confirmBtn.classList.add('hidden');
+      } else {
+        document.getElementById('bd-title').textContent = `Delete ${b.number}?`;
+        document.getElementById('bd-msg').textContent = b.total > 0
+          ? `${b.number} has ${b.total} assigned students. Deleting it will unassign those students.`
+          : `Are you sure you want to remove ${b.number} (${b.reg}) from the fleet?`;
+        confirmBtn.classList.remove('hidden');
+      }
+      document.getElementById('bus-delete-dialog').showModal();
+    }
+
+    function confirmDeleteBus() {
+      buses = buses.filter(b => b.id !== deleteBusId);
+      document.getElementById('bus-delete-dialog').close();
+      updateBusStats();
+      renderBusGrid();
+      showToast('Bus removed from fleet');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-lg bg-primary-navy text-on-primary-navy shadow-lg flex items-center gap-2.5 font-body text-body-sm';
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-success"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 2800);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateBusStats();
+      renderBusGrid();
+    });
+  </script>
+
+
+</body></html>

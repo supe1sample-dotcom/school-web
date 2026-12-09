@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip Management — Oakridge School Transit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c6c8c08a5344eec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#0F3554',
+        'on-primary-navy': '#FFFFFF',
+        'primary': '#1E6FA8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#0F3554',
+        'secondary': '#0F3554',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0F2FE',
+        'on-secondary-container': '#0F3554',
+        'background': '#EEF2F7',
+        'on-background': '#182736',
+        'surface': '#FFFFFF',
+        'on-surface': '#182736',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#576779',
+        'outline': '#CBD5E1',
+        'outline-variant': '#D5DEE8',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#157F3D',
+        'offline': '#94A3B8',
+        'on-offline': '#182736',
+        'offline-container': '#F1F5F9',
+        'on-offline-container': '#576779',
+        'warning': '#B35209',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B35209',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#CB2323',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen antialiased">
+
+  <aside class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-primary-navy text-on-primary-navy hidden lg:flex flex-col justify-between">
+    <div class="flex flex-col overflow-y-auto">
+      <div class="h-16 px-gutter-md flex items-center gap-3 border-b border-on-primary-navy/10 shrink-0">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0"><i data-lucide="bus" class="w-5 h-5"></i></div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Oakridge Academy</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">SCH-OAK-2026</p>
+        </div>
+      </div>
+      <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="font-label text-label-lg">Dashboard</span></a>
+        <a href="../student-management/StudentManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="users" class="w-4 h-4"></i><span class="font-label text-label-lg">Students</span></a>
+        <a href="../bus-management/BusManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bus-front" class="w-4 h-4"></i><span class="font-label text-label-lg">Buses</span></a>
+        <a href="../conductor-management/ConductorManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="user-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Conductors</span></a>
+        <a href="../trip-management/TripManagement.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary text-on-primary"><i data-lucide="route" class="w-4 h-4"></i><span class="font-label text-label-lg">Trips</span></a>
+        <a href="../live-tracking/LiveTracking.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="map-pin" class="w-4 h-4"></i><span class="font-label text-label-lg">Live Tracking</span></a>
+        <a href="../attendance-monitoring/AttendanceMonitoring.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="clipboard-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Attendance</span></a>
+        <a href="../import-export/ImportExportCentre.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="arrow-left-right" class="w-4 h-4"></i><span class="font-label text-label-lg">Import &amp; Export</span></a>
+        <a href="../notifications/NotificationsAlerts.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bell" class="w-4 h-4"></i><span class="font-label text-label-lg">Notifications</span></a>
+        <a href="../reports/ReportsAnalytics.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span class="font-label text-label-lg">Reports</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="settings" class="w-4 h-4"></i><span class="font-label text-label-lg">Settings</span></a>
+      </nav>
+    </div>
+    <div class="p-3 border-t border-on-primary-navy/10 shrink-0">
+      <div class="flex items-center gap-3 px-2 py-1.5">
+        <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label text-label-md">EB</div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Dr. Evelyn Brooks</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">Transport Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="min-h-screen flex flex-col lg:pl-64">
+    <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="hidden sm:inline font-body text-body-sm text-on-surface-variant">Oakridge Academy</span>
+        <span class="hidden sm:inline text-on-surface-variant">/</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Trip Management</span>
+      </div>
+      <span class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">school_id: SCH-OAK-2026</span>
+    </header>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-7xl w-full mx-auto">
+      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Trip Management</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Schedule and monitor pickup/drop trips, routes, bus &amp; conductor assignments.</p>
+        </div>
+        <button type="button" onclick="openTripModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container self-start sm:self-auto">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Trip</span>
+        </button>
+      </section>
+
+      <!-- Status Tabs -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-outline-variant pb-3">
+        <button type="button" onclick="setTab(&#39;All&#39;)" class="trip-tab px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md">All Trips</button>
+        <button type="button" onclick="setTab(&#39;Active&#39;)" class="trip-tab px-3.5 py-1.5 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-md">Active</button>
+        <button type="button" onclick="setTab(&#39;Scheduled&#39;)" class="trip-tab px-3.5 py-1.5 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-md">Scheduled</button>
+        <button type="button" onclick="setTab(&#39;Completed&#39;)" class="trip-tab px-3.5 py-1.5 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-md">Completed</button>
+        <button type="button" onclick="setTab(&#39;Cancelled&#39;)" class="trip-tab px-3.5 py-1.5 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-md">Cancelled</button>
+      </div>
+
+      <!-- Filters: Bus, Type, Conductor, Status -->
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div>
+          <label for="filter-bus" class="block font-label text-label-md text-on-surface-variant mb-1">Bus</label>
+          <select id="filter-bus" onchange="renderTrips()" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 text-body-sm">
+            <option value="All">All Buses</option>
+            <option value="Bus 01">Bus 01</option>
+            <option value="Bus 02">Bus 02</option>
+            <option value="Bus 04">Bus 04</option>
+            <option value="Bus 05">Bus 05</option>
+            <option value="Bus 08">Bus 08</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-type" class="block font-label text-label-md text-on-surface-variant mb-1">Type</label>
+          <select id="filter-type" onchange="renderTrips()" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 text-body-sm">
+            <option value="All">All Types</option>
+            <option value="Pickup">Pickup</option>
+            <option value="Drop">Drop</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-conductor" class="block font-label text-label-md text-on-surface-variant mb-1">Conductor</label>
+          <select id="filter-conductor" onchange="renderTrips()" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 text-body-sm">
+            <option value="All">All Conductors</option>
+            <option value="Marcus Vance">Marcus Vance</option>
+            <option value="Elena Rostova">Elena Rostova</option>
+            <option value="Kenji Takahashi">Kenji Takahashi</option>
+            <option value="Sonia Alvarez">Sonia Alvarez</option>
+            <option value="Robert Miller">Robert Miller</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-status" class="block font-label text-label-md text-on-surface-variant mb-1">Status</label>
+          <select id="filter-status" onchange="setTab(this.value)" class="w-full rounded border border-outline-variant bg-surface px-3 py-2 text-body-sm">
+            <option value="All">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <button type="button" onclick="resetTripFilters()" class="px-3.5 py-2 rounded border border-outline-variant bg-surface hover:bg-surface-container-low font-label text-label-md text-on-surface">Reset Filters</button>
+      </section>
+
+      <section class="bg-surface border border-outline-variant rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[960px]">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Bus</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Trip ID</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Trip Name</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Type</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Route</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Conductor</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant">Status</th>
+                <th class="px-4 py-3 font-label text-label-md text-on-surface-variant text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trip-tbody" class="divide-y divide-outline-variant"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Trip Modal -->
+  <dialog id="trip-dialog" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-lg p-0 backdrop:bg-primary-navy/40">
+    <header class="flex items-start justify-between px-gutter-lg py-gutter-md border-b border-outline-variant">
+      <h2 id="trip-modal-title" class="font-title text-title-md">Schedule New Trip</h2>
+      <button type="button" onclick="document.getElementById(&#39;trip-dialog&#39;).close()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </header>
+    <form onsubmit="saveTrip(event)" class="p-gutter-lg flex flex-col gap-4">
+      <input type="hidden" id="tf-edit-id" value>
+      <div><label class="block font-label text-label-md mb-1">Trip Name *</label><input id="tf-name" type="text" required placeholder="Afternoon Drop #1" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block font-label text-label-md mb-1">Trip Type *</label>
+          <select id="tf-type" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"><option value="Pickup">Pickup</option><option value="Drop">Drop</option></select>
+        </div>
+        <div><label class="block font-label text-label-md mb-1">Status *</label>
+          <select id="tf-status" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"><option value="Scheduled">Scheduled</option><option value="Active">Active</option></select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="block font-label text-label-md mb-1">Assign Bus *</label>
+          <select id="tf-bus" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"><option value="Bus 01">Bus 01</option><option value="Bus 02">Bus 02</option><option value="Bus 05">Bus 05</option></select>
+        </div>
+        <div><label class="block font-label text-label-md mb-1">Assign Conductor *</label>
+          <select id="tf-conductor" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"><option value="Marcus Vance">Marcus Vance</option><option value="Elena Rostova">Elena Rostova</option><option value="Kenji Takahashi">Kenji Takahashi</option></select>
+        </div>
+      </div>
+      <div><label class="block font-label text-label-md mb-1">Route Assignment *</label>
+        <select id="tf-route" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"><option value="Route A — Oakwood Loop">Route A — Oakwood Loop</option><option value="Route B — Maple Grove">Route B — Maple Grove</option><option value="Route C — Lakeside South">Route C — Lakeside South</option></select>
+      </div>
+      <p id="tf-error" class="hidden p-2.5 rounded bg-error-container text-on-error-container text-body-sm"></p>
+      <footer class="flex justify-end gap-2 pt-2 border-t border-outline-variant">
+        <button type="button" onclick="document.getElementById(&#39;trip-dialog&#39;).close()" class="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Save Trip</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    let trips = [
+      { id: 'TRP-901', name: 'Morning Pickup #1', type: 'Pickup', route: 'Route A — Oakwood Loop', bus: 'Bus 01', conductor: 'Marcus Vance', status: 'Active' },
+      { id: 'TRP-902', name: 'Morning Pickup #2', type: 'Pickup', route: 'Route B — Maple Grove', bus: 'Bus 02', conductor: 'Elena Rostova', status: 'Active' },
+      { id: 'TRP-903', name: 'Afternoon Drop #1', type: 'Drop', route: 'Route A — Oakwood Loop', bus: 'Bus 01', conductor: 'Marcus Vance', status: 'Scheduled' },
+      { id: 'TRP-904', name: 'Afternoon Drop #5', type: 'Drop', route: 'Route C — Lakeside South', bus: 'Bus 05', conductor: 'Kenji Takahashi', status: 'Scheduled' },
+      { id: 'TRP-890', name: 'Early Athletics Shuttle', type: 'Pickup', route: 'Route D — North Ridge', bus: 'Bus 04', conductor: 'Sonia Alvarez', status: 'Completed' },
+      { id: 'TRP-885', name: 'Field Trip Reserve', type: 'Drop', route: 'Route E — Central Park', bus: 'Bus 08', conductor: 'Robert Miller', status: 'Cancelled' }
+    ];
+    let currentTab = 'All';
+
+    function setTab(tab) {
+      currentTab = tab;
+      const statusSelect = document.getElementById('filter-status');
+      if (statusSelect) statusSelect.value = tab;
+      document.querySelectorAll('.trip-tab').forEach(btn => {
+        const active = btn.textContent.startsWith(tab);
+        btn.className = active
+          ? 'trip-tab px-3.5 py-1.5 rounded bg-primary text-on-primary font-label text-label-md'
+          : 'trip-tab px-3.5 py-1.5 rounded bg-surface border border-outline-variant text-on-surface font-label text-label-md';
+      });
+      renderTrips();
+    }
+
+    function resetTripFilters() {
+      document.getElementById('filter-bus').value = 'All';
+      document.getElementById('filter-type').value = 'All';
+      document.getElementById('filter-conductor').value = 'All';
+      setTab('All');
+    }
+
+    const busCircleStyles = {
+      'Bus 01': 'bg-primary-container text-on-primary-container',
+      'Bus 02': 'bg-secondary-container text-on-secondary-container',
+      'Bus 04': 'bg-success-container text-on-success-container',
+      'Bus 05': 'bg-warning-container text-on-warning-container',
+      'Bus 08': 'bg-error-container text-on-error-container'
+    };
+
+    function renderTrips() {
+      const busVal = document.getElementById('filter-bus')?.value || 'All';
+      const typeVal = document.getElementById('filter-type')?.value || 'All';
+      const condVal = document.getElementById('filter-conductor')?.value || 'All';
+      const list = trips.filter(t =>
+        (currentTab === 'All' || t.status === currentTab) &&
+        (busVal === 'All' || t.bus === busVal) &&
+        (typeVal === 'All' || t.type === typeVal) &&
+        (condVal === 'All' || t.conductor === condVal)
+      );
+      if (!list.length) {
+        document.getElementById('trip-tbody').innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-body-sm text-on-surface-variant">No trips match the selected filters.</td></tr>`;
+        return;
+      }
+      document.getElementById('trip-tbody').innerHTML = list.map(t => {
+        const busNum = t.bus.replace(/\D+/g, '') || t.bus;
+        const circleClass = busCircleStyles[t.bus] || 'bg-offline-container text-on-offline-container';
+        const badgeClass = t.status === 'Active' ? 'bg-success-container text-on-success-container'
+          : t.status === 'Scheduled' ? 'bg-primary-container text-on-primary-container'
+          : t.status === 'Completed' ? 'bg-offline-container text-on-offline-container'
+          : 'bg-error-container text-on-error-container';
+        return `
+          <tr class="hover:bg-surface-container-low">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full ${circleClass} flex items-center justify-center font-label text-label-md font-semibold tabular-nums shrink-0">${busNum}</span>
+                <span class="font-title text-title-sm whitespace-nowrap">${t.bus}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">${t.id}</td>
+            <td class="px-4 py-3 font-title text-title-sm">${t.name}</td>
+            <td class="px-4 py-3 text-body-sm">${t.type}</td>
+            <td class="px-4 py-3 text-body-sm text-on-surface-variant">${t.route}</td>
+            <td class="px-4 py-3 text-body-sm">${t.conductor}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full ${badgeClass} font-label text-label-md">${t.status}</span></td>
+            <td class="px-4 py-3 text-right">
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" onclick="openTripModal('${t.id}')" title="Edit Trip" aria-label="Edit ${t.name}" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <a href="../route-details/RouteDetails.html" title="View Route" aria-label="View route for ${t.name}" class="p-1.5 rounded text-on-surface-variant hover:bg-primary-container hover:text-primary transition-colors"><i data-lucide="route" class="w-4 h-4"></i></a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openTripModal(id) {
+      document.getElementById('tf-error').classList.add('hidden');
+      if (id) {
+        const t = trips.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById('trip-modal-title').textContent = `Edit ${t.id}`;
+        document.getElementById('tf-edit-id').value = t.id;
+        document.getElementById('tf-name').value = t.name;
+        document.getElementById('tf-type').value = t.type;
+        document.getElementById('tf-status').value = t.status === 'Completed' || t.status === 'Cancelled' ? 'Scheduled' : t.status;
+        document.getElementById('tf-bus').value = t.bus;
+        document.getElementById('tf-conductor').value = t.conductor;
+        document.getElementById('tf-route').value = t.route;
+      } else {
+        document.getElementById('trip-modal-title').textContent = 'Schedule New Trip';
+        document.getElementById('tf-edit-id').value = '';
+        document.getElementById('tf-name').value = '';
+      }
+      document.getElementById('trip-dialog').showModal();
+    }
+
+    function saveTrip(e) {
+      e.preventDefault();
+      const editId = document.getElementById('tf-edit-id').value;
+      const bus = document.getElementById('tf-bus').value;
+      const status = document.getElementById('tf-status').value;
+      const err = document.getElementById('tf-error');
+      if (status === 'Active' && trips.some(t => t.bus === bus && t.status === 'Active' && t.id !== editId)) {
+        err.textContent = `${bus} already has an Active trip. Overlapping active trips are prevented.`;
+        err.classList.remove('hidden');
+        return;
+      }
+      const payload = {
+        name: document.getElementById('tf-name').value.trim(),
+        type: document.getElementById('tf-type').value,
+        route: document.getElementById('tf-route').value,
+        bus,
+        conductor: document.getElementById('tf-conductor').value,
+        status
+      };
+      if (editId) {
+        trips = trips.map(t => t.id === editId ? { ...t, ...payload } : t);
+        showToast(`Updated ${editId}`);
+      } else {
+        trips.unshift({ id: `TRP-${905 + trips.length}`, ...payload });
+        showToast('Trip saved and synced with Fleet Manager');
+      }
+      document.getElementById('trip-dialog').close();
+      renderTrips();
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-lg bg-primary-navy text-on-primary-navy shadow-lg flex items-center gap-2.5 font-body text-body-sm';
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-success"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 2800);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { renderTrips(); lucide.createIcons(); });
+  </script>
+
+
+</body></html>

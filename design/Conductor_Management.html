@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conductor Management — Oakridge School Transit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c6c8c08a5344eec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-navy': '#0F3554',
+        'on-primary-navy': '#FFFFFF',
+        'primary': '#1E6FA8',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E0F2FE',
+        'on-primary-container': '#0F3554',
+        'secondary': '#0F3554',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E0F2FE',
+        'on-secondary-container': '#0F3554',
+        'background': '#EEF2F7',
+        'on-background': '#182736',
+        'surface': '#FFFFFF',
+        'on-surface': '#182736',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#576779',
+        'outline': '#CBD5E1',
+        'outline-variant': '#D5DEE8',
+        'success': '#157F3D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#157F3D',
+        'offline': '#94A3B8',
+        'on-offline': '#182736',
+        'offline-container': '#F1F5F9',
+        'on-offline-container': '#576779',
+        'warning': '#B35209',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#B35209',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#CB2323',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body min-h-screen antialiased">
+
+  <aside class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-primary-navy text-on-primary-navy hidden lg:flex flex-col justify-between">
+    <div class="flex flex-col overflow-y-auto">
+      <div class="h-16 px-gutter-md flex items-center gap-3 border-b border-on-primary-navy/10 shrink-0">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0"><i data-lucide="bus" class="w-5 h-5"></i></div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Oakridge Academy</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">SCH-OAK-2026</p>
+        </div>
+      </div>
+      <nav aria-label="Primary Navigation" class="p-3 flex flex-col gap-1">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="font-label text-label-lg">Dashboard</span></a>
+        <a href="../student-management/StudentManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="users" class="w-4 h-4"></i><span class="font-label text-label-lg">Students</span></a>
+        <a href="../bus-management/BusManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bus-front" class="w-4 h-4"></i><span class="font-label text-label-lg">Buses</span></a>
+        <a href="../conductor-management/ConductorManagement.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-primary text-on-primary"><i data-lucide="user-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Conductors</span></a>
+        <a href="../trip-management/TripManagement.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="route" class="w-4 h-4"></i><span class="font-label text-label-lg">Trips</span></a>
+        <a href="../live-tracking/LiveTracking.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="map-pin" class="w-4 h-4"></i><span class="font-label text-label-lg">Live Tracking</span></a>
+        <a href="../attendance-monitoring/AttendanceMonitoring.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="clipboard-check" class="w-4 h-4"></i><span class="font-label text-label-lg">Attendance</span></a>
+        <a href="../import-export/ImportExportCentre.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="arrow-left-right" class="w-4 h-4"></i><span class="font-label text-label-lg">Import &amp; Export</span></a>
+        <a href="../notifications/NotificationsAlerts.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bell" class="w-4 h-4"></i><span class="font-label text-label-lg">Notifications</span></a>
+        <a href="../reports/ReportsAnalytics.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span class="font-label text-label-lg">Reports</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-primary-navy/80 hover:bg-surface/10"><i data-lucide="settings" class="w-4 h-4"></i><span class="font-label text-label-lg">Settings</span></a>
+      </nav>
+    </div>
+    <div class="p-3 border-t border-on-primary-navy/10 shrink-0">
+      <div class="flex items-center gap-3 px-2 py-1.5">
+        <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label text-label-md">EB</div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-on-primary-navy truncate">Dr. Evelyn Brooks</p>
+          <p class="font-label text-label-md text-on-primary-navy/70 truncate">Transport Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="min-h-screen flex flex-col lg:pl-64">
+    <header class="sticky top-0 z-30 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="hidden sm:inline font-body text-body-sm text-on-surface-variant">Oakridge Academy</span>
+        <span class="hidden sm:inline text-on-surface-variant">/</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Conductor Management</span>
+      </div>
+      <span class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-mono text-mono-sm">school_id: SCH-OAK-2026</span>
+    </header>
+
+    <main class="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-section max-w-7xl w-full mx-auto">
+      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Conductor Management</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">Manage bus conductors, Bus App credentials, bus assignments, and trip history.</p>
+        </div>
+        <button type="button" onclick="openConductorModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container self-start sm:self-auto">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Conductor</span>
+        </button>
+      </section>
+
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between">
+          <div><span class="font-label text-label-md text-on-surface-variant">Total Conductors</span><p id="c-stat-total" class="font-headline text-headline-md text-on-surface tabular-nums mt-0.5">6</p></div>
+          <div class="w-9 h-9 rounded bg-primary-container text-primary flex items-center justify-center"><i data-lucide="user-check" class="w-4 h-4"></i></div>
+        </article>
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between">
+          <div><span class="font-label text-label-md text-on-surface-variant">Active Accounts</span><p id="c-stat-active" class="font-headline text-headline-md text-on-success-container tabular-nums mt-0.5">5</p></div>
+          <div class="w-9 h-9 rounded bg-success-container text-on-success-container flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+        </article>
+        <article class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between">
+          <div><span class="font-label text-label-md text-on-surface-variant">On Active Trip</span><p class="font-headline text-headline-md text-on-surface tabular-nums mt-0.5">4</p></div>
+          <div class="w-9 h-9 rounded bg-secondary-container text-secondary flex items-center justify-center"><i data-lucide="route" class="w-4 h-4"></i></div>
+        </article>
+      </section>
+
+      <section class="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-wrap items-center justify-between gap-3">
+        <input id="c-search" type="text" oninput="renderConductors()" placeholder="Search conductor name, ID, or phone..." class="w-full sm:w-80 rounded border border-outline-variant px-3 py-2 text-body-md">
+        <select id="c-status-filter" onchange="renderConductors()" class="rounded border border-outline-variant px-3 py-2 text-body-md">
+          <option value>All Account Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Disabled">Disabled</option>
+        </select>
+      </section>
+
+      <section class="bg-surface border border-outline-variant rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th class="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap">Conductor ID</th>
+                <th class="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap">Name</th>
+                <th class="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap">Contact</th>
+                <th class="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap">Assigned Bus</th>
+                <th class="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap">Current Trip</th>
+                <th class="px-3 py-3 font-label text-label-md text-on-surface-variant whitespace-nowrap">Account</th>
+                <th class="px-3 py-3 font-label text-label-md text-on-surface-variant text-right whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="conductor-tbody" class="divide-y divide-outline-variant"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add/Edit Conductor Modal -->
+  <dialog id="c-form-dialog" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-md p-0 backdrop:bg-primary-navy/40">
+    <header class="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline-variant">
+      <h2 id="c-modal-title" class="font-title text-title-md">Add Conductor</h2>
+      <button type="button" onclick="document.getElementById(&#39;c-form-dialog&#39;).close()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </header>
+    <form onsubmit="saveConductor(event)" class="p-gutter-lg flex flex-col gap-4">
+      <input type="hidden" id="c-edit-idx" value="-1">
+      <div><label class="block font-label text-label-md mb-1">Full Name *</label><input id="cf-name" type="text" required class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"></div>
+      <div><label class="block font-label text-label-md mb-1">Phone Number *</label><input id="cf-phone" type="tel" required class="w-full rounded border border-outline-variant px-3 py-2 text-body-md"></div>
+      <div><label class="block font-label text-label-md mb-1">Assigned Bus</label>
+        <select id="cf-bus" class="w-full rounded border border-outline-variant px-3 py-2 text-body-md">
+          <option value="Bus 01">Bus 01</option><option value="Bus 02">Bus 02</option><option value="Bus 03">Bus 03</option><option value="Bus 04">Bus 04</option><option value="Unassigned">Unassigned</option>
+        </select>
+      </div>
+      <footer class="flex justify-end gap-2 pt-2 border-t border-outline-variant">
+        <button type="button" onclick="document.getElementById(&#39;c-form-dialog&#39;).close()" class="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Save Conductor</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Conductor Details & History Modal -->
+  <dialog id="c-detail-dialog" class="rounded-lg bg-surface text-on-surface border border-outline-variant shadow-xl w-full max-w-lg p-0 backdrop:bg-primary-navy/40">
+    <header class="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline-variant">
+      <h2 id="cd-title" class="font-title text-title-md">Conductor Details</h2>
+      <button type="button" onclick="document.getElementById(&#39;c-detail-dialog&#39;).close()" class="p-1 rounded text-on-surface-variant hover:bg-surface-container"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </header>
+    <div id="cd-body" class="p-gutter-lg flex flex-col gap-4 text-body-sm"></div>
+    <footer class="px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-container-low flex justify-end">
+      <button type="button" onclick="document.getElementById(&#39;c-detail-dialog&#39;).close()" class="px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg">Close</button>
+    </footer>
+  </dialog>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    let conductors = [
+      { id: 'CND-201', name: 'Marcus Vance', phone: '+1 555-0201', bus: 'Bus 01', trip: 'Morning Pickup #1', status: 'Active', history: ['Dec 7 · Drop #1 (Completed)', 'Dec 7 · Pickup #1 (Completed)'] },
+      { id: 'CND-202', name: 'Elena Rostova', phone: '+1 555-0202', bus: 'Bus 02', trip: 'Morning Pickup #2', status: 'Active', history: ['Dec 7 · Drop #2 (Completed)', 'Dec 7 · Pickup #2 (Completed)'] },
+      { id: 'CND-203', name: 'David Okafor', phone: '+1 555-0203', bus: 'Bus 03', trip: 'Morning Pickup #3', status: 'Active', history: ['Dec 7 · Pickup #3 (Completed)'] },
+      { id: 'CND-204', name: 'Sonia Alvarez', phone: '+1 555-0204', bus: 'Bus 04', trip: 'Morning Pickup #4', status: 'Active', history: ['Dec 7 · Drop #4 (Completed)'] },
+      { id: 'CND-205', name: 'Kenji Takahashi', phone: '+1 555-0205', bus: 'Bus 05', trip: 'None', status: 'Active', history: ['Dec 6 · Drop #5 (Completed)'] },
+      { id: 'CND-206', name: 'Robert Miller', phone: '+1 555-0206', bus: 'Unassigned', trip: 'None', status: 'Disabled', history: ['Nov 28 · Pickup #6 (Completed)'] }
+    ];
+
+    function renderConductors() {
+      const q = document.getElementById('c-search').value.trim().toLowerCase();
+      const st = document.getElementById('c-status-filter').value;
+      const list = conductors.filter(c => (!q || c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.phone.includes(q)) && (!st || c.status === st));
+      document.getElementById('c-stat-total').textContent = conductors.length;
+      document.getElementById('c-stat-active').textContent = conductors.filter(c => c.status === 'Active').length;
+
+      document.getElementById('conductor-tbody').innerHTML = list.map((c, idx) => {
+        const badge = c.status === 'Active'
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Active</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-offline-container text-on-offline-container font-label text-label-md">Disabled</span>`;
+        return `
+          <tr class="hover:bg-surface-container-low">
+            <td class="px-3 py-3 font-mono text-mono-sm tabular-nums whitespace-nowrap">${c.id}</td>
+            <td class="px-3 py-3 font-title text-title-sm">${c.name}</td>
+            <td class="px-3 py-3 text-body-sm tabular-nums whitespace-nowrap">${c.phone}</td>
+            <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md whitespace-nowrap">${c.bus}</span></td>
+            <td class="px-3 py-3 text-body-sm text-on-surface-variant">${c.trip}</td>
+            <td class="px-3 py-3">${badge}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="viewConductor('${c.id}')" title="Details & History" aria-label="Details and History for ${c.name}" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                <a href="../trip-management/TripManagement.html" title="View Trips" aria-label="View Trips for ${c.name}" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary"><i data-lucide="route" class="w-4 h-4"></i></a>
+                <button type="button" onclick="openConductorModal('${c.id}')" title="Edit" aria-label="Edit ${c.name}" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button type="button" onclick="resetPassword('${c.id}')" title="Reset Password" aria-label="Reset Password for ${c.name}" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary"><i data-lucide="key-round" class="w-4 h-4"></i></button>
+                <button type="button" onclick="toggleAccount('${c.id}')" title="Enable/Disable Account" aria-label="Toggle Account for ${c.name}" class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-warning"><i data-lucide="power" class="w-4 h-4"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openConductorModal(id) {
+      if (id) {
+        const idx = conductors.findIndex(c => c.id === id);
+        const c = conductors[idx];
+        document.getElementById('c-modal-title').textContent = `Edit ${c.name}`;
+        document.getElementById('c-edit-idx').value = idx;
+        document.getElementById('cf-name').value = c.name;
+        document.getElementById('cf-phone').value = c.phone;
+        document.getElementById('cf-bus').value = c.bus;
+      } else {
+        document.getElementById('c-modal-title').textContent = 'Add Conductor';
+        document.getElementById('c-edit-idx').value = '-1';
+        document.getElementById('cf-name').value = '';
+        document.getElementById('cf-phone').value = '';
+        document.getElementById('cf-bus').value = 'Unassigned';
+      }
+      document.getElementById('c-form-dialog').showModal();
+    }
+
+    function saveConductor(e) {
+      e.preventDefault();
+      const idx = Number(document.getElementById('c-edit-idx').value);
+      const name = document.getElementById('cf-name').value.trim();
+      const phone = document.getElementById('cf-phone').value.trim();
+      const bus = document.getElementById('cf-bus').value;
+      if (idx === -1) {
+        conductors.unshift({ id: `CND-${201 + conductors.length}`, name, phone, bus, trip: 'None', status: 'Active', history: ['Account created'] });
+        showToast(`Added conductor ${name}`);
+      } else {
+        conductors[idx] = { ...conductors[idx], name, phone, bus };
+        showToast(`Updated conductor ${name}`);
+      }
+      document.getElementById('c-form-dialog').close();
+      renderConductors();
+    }
+
+    function viewConductor(id) {
+      const c = conductors.find(x => x.id === id);
+      document.getElementById('cd-title').textContent = `${c.name} (${c.id})`;
+      document.getElementById('cd-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Contact</span><strong>${c.phone}</strong></div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Assigned Bus</span><strong>${c.bus}</strong></div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Current Trip</span><strong>${c.trip}</strong></div>
+          <div class="p-3 rounded bg-surface-container-low border border-outline-variant"><span class="text-on-surface-variant block">Account Status</span><strong>${c.status}</strong></div>
+        </div>
+        <div>
+          <h3 class="font-title text-title-sm mb-2">Previous Trip History</h3>
+          <ul class="divide-y divide-outline-variant border border-outline-variant rounded">
+            ${c.history.map(h => `<li class="px-3 py-2 text-body-sm">${h}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+      document.getElementById('c-detail-dialog').showModal();
+    }
+
+    function resetPassword(id) {
+      const c = conductors.find(x => x.id === id);
+      showToast(`Password reset link sent to ${c.name} (${c.phone})`);
+    }
+
+    function toggleAccount(id) {
+      const c = conductors.find(x => x.id === id);
+      c.status = c.status === 'Active' ? 'Disabled' : 'Active';
+      renderConductors();
+      showToast(`${c.name} account ${c.status.toLowerCase()}`);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-lg bg-primary-navy text-on-primary-navy shadow-lg flex items-center gap-2.5 font-body text-body-sm';
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-success"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 2800);
+    }
+
+    document.addEventListener('DOMContentLoaded', renderConductors);
+  </script>
+
+
+</body></html>

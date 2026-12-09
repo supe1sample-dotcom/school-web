@@ -1,0 +1,8 @@
+{
+  "name": "SkoolPath — Oakridge School Transit",
+  "description": "School transportation administration portal for managing buses, students, conductors, trips, live tracking, attendance, and fleet reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
