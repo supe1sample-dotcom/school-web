@@ -18,7 +18,10 @@ import {
   Conductor,
   FeatureCategoryId,
   FeaturePolicyCategory,
+  FleetManager,
   HistoricalAlert,
+  IndividualEntityType,
+  IndividualFeatureOverride,
   OfflineAttendanceMutation,
   RouteInfo,
   SchoolProfile,
@@ -34,6 +37,7 @@ import {
   INITIAL_AUTH,
   INITIAL_BUSES,
   INITIAL_CONDUCTORS,
+  INITIAL_FLEET_MANAGERS,
   INITIAL_PREFERENCES,
   INITIAL_ROUTES,
   INITIAL_SCHOOL_PROFILE,
@@ -43,7 +47,9 @@ import {
 import {
   applyQuickToggleCategory,
   computeCategoryState,
+  ENTITY_TYPE_LABELS,
   FEATURE_STATE_LABELS,
+  getIndividualEditablePermissions,
   INITIAL_FEATURE_POLICIES,
   mergePersistedFeaturePolicies,
 } from './featurePolicies';
@@ -60,12 +66,14 @@ interface PersistedState {
   buses: Bus[];
   students: Student[];
   conductors: Conductor[];
+  fleetManagers: FleetManager[];
   trips: Trip[];
   routes: RouteInfo[];
   attendance: AttendanceRecord[];
   offlineAttendanceQueue: OfflineAttendanceMutation[];
   alerts: HistoricalAlert[];
   featurePolicies: FeaturePolicyCategory[];
+  individualFeatureOverrides: IndividualFeatureOverride[];
 }
 
 function getInitialPersistedState(): PersistedState {
@@ -81,6 +89,7 @@ function getInitialPersistedState(): PersistedState {
         buses: parsed.buses ?? INITIAL_BUSES,
         students: parsed.students ?? INITIAL_STUDENTS,
         conductors: parsed.conductors ?? INITIAL_CONDUCTORS,
+        fleetManagers: parsed.fleetManagers ?? INITIAL_FLEET_MANAGERS,
         trips: (parsed.trips ?? INITIAL_TRIPS).map((t) => ({
           ...t,
           status: t.status === 'Active' ? 'Active' : 'Inactive',
@@ -90,6 +99,9 @@ function getInitialPersistedState(): PersistedState {
         offlineAttendanceQueue: parsed.offlineAttendanceQueue ?? [],
         alerts: parsed.alerts ?? INITIAL_ALERTS,
         featurePolicies: mergePersistedFeaturePolicies(parsed.featurePolicies),
+        individualFeatureOverrides: Array.isArray(parsed.individualFeatureOverrides)
+          ? parsed.individualFeatureOverrides
+          : [],
       };
     }
   } catch {
@@ -103,12 +115,14 @@ function getInitialPersistedState(): PersistedState {
     buses: INITIAL_BUSES,
     students: INITIAL_STUDENTS,
     conductors: INITIAL_CONDUCTORS,
+    fleetManagers: INITIAL_FLEET_MANAGERS,
     trips: INITIAL_TRIPS,
     routes: INITIAL_ROUTES,
     attendance: INITIAL_ATTENDANCE,
     offlineAttendanceQueue: [],
     alerts: INITIAL_ALERTS,
     featurePolicies: INITIAL_FEATURE_POLICIES,
+    individualFeatureOverrides: [],
   };
 }
 
@@ -180,6 +194,7 @@ interface TransitContextValue {
   buses: Bus[];
   students: Student[];
   conductors: Conductor[];
+  fleetManagers: FleetManager[];
   trips: Trip[];
   routes: RouteInfo[];
   attendance: AttendanceRecord[];
@@ -227,9 +242,21 @@ interface TransitContextValue {
   syncOfflineAttendance: () => void;
   // Feature Management
   featurePolicies: FeaturePolicyCategory[];
+  individualFeatureOverrides: IndividualFeatureOverride[];
   updateFeatureCategory: (updated: FeaturePolicyCategory) => void;
   toggleFeatureCategoryState: (categoryId: FeatureCategoryId, enableAll: boolean) => void;
   resetFeaturePolicies: () => void;
+  saveIndividualFeatureOverrides: (
+    entityType: IndividualEntityType,
+    entityId: string,
+    permissionStates: Record<string, boolean>
+  ) => void;
+  resetIndividualPermission: (
+    entityType: IndividualEntityType,
+    entityId: string,
+    permissionKey: string
+  ) => void;
+  resetAllIndividualOverrides: (entityType: IndividualEntityType, entityId: string) => void;
   // Settings
   updateAdminProfile: (profile: Partial<AdminProfile>) => void;
   updateSchoolProfile: (school: Partial<SchoolProfile>) => void;
@@ -419,6 +446,14 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
     () => state.conductors.filter((c) => c.school_id === activeSchoolId),
     [state.conductors, activeSchoolId]
   );
+  const scopedFleetManagers = useMemo(
+    () => state.fleetManagers.filter((fm) => fm.school_id === activeSchoolId),
+    [state.fleetManagers, activeSchoolId]
+  );
+  const scopedIndividualOverrides = useMemo(
+    () => state.individualFeatureOverrides.filter((ov) => ov.school_id === activeSchoolId),
+    [state.individualFeatureOverrides, activeSchoolId]
+  );
   const scopedTrips = useMemo(
     () => state.trips.filter((t) => t.school_id === activeSchoolId),
     [state.trips, activeSchoolId]
@@ -592,12 +627,20 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
         ...prev,
         students: prev.students.filter((s) => s.id !== id),
         attendance: prev.attendance.filter((a) => a.studentId !== id),
+        individualFeatureOverrides: prev.individualFeatureOverrides.filter(
+          (ov) =>
+            !(
+              ov.school_id === activeSchoolId &&
+              ov.entityType === 'student' &&
+              ov.entityId === id
+            )
+        ),
       }));
       if (target) {
         addToast(`Removed student ${target.name}`, 'info');
       }
     },
-    [state.students, addToast]
+    [state.students, activeSchoolId, addToast]
   );
 
   const importStudentsBatch = useCallback(
@@ -1083,6 +1126,131 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
     addToast('All system feature policies restored to enabled defaults', 'info');
   }, [state.adminProfile.name, addToast]);
 
+  const saveIndividualFeatureOverrides = useCallback(
+    (
+      entityType: IndividualEntityType,
+      entityId: string,
+      permissionStates: Record<string, boolean>
+    ) => {
+      let personName = '';
+      if (entityType === 'student') {
+        const match = state.students.find(
+          (s) => s.id === entityId && s.school_id === activeSchoolId
+        );
+        if (!match) return;
+        personName = match.name;
+      } else if (entityType === 'conductor') {
+        const match = state.conductors.find(
+          (c) => c.id === entityId && c.school_id === activeSchoolId
+        );
+        if (!match) return;
+        personName = match.name;
+      } else {
+        const match = state.fleetManagers.find(
+          (fm) => fm.id === entityId && fm.school_id === activeSchoolId
+        );
+        if (!match) return;
+        personName = match.name;
+      }
+
+      const allowedPerms = getIndividualEditablePermissions(state.featurePolicies, entityType);
+      const nextOverridesForEntity: IndividualFeatureOverride[] = [];
+
+      for (const perm of allowedPerms) {
+        // Mandatory security safeguards cannot be overridden
+        if (perm.locked) continue;
+        if (typeof permissionStates[perm.key] !== 'boolean') continue;
+        const desiredValue = permissionStates[perm.key];
+        // Store sparse overrides only when value differs from the current global default
+        if (desiredValue !== perm.enabled) {
+          nextOverridesForEntity.push({
+            id: `${activeSchoolId}:${entityType}:${entityId}:${perm.key}`,
+            school_id: activeSchoolId,
+            entityType,
+            entityId,
+            permissionKey: perm.key,
+            enabled: desiredValue,
+          });
+        }
+      }
+
+      setState((prev) => {
+        const remaining = prev.individualFeatureOverrides.filter(
+          (ov) =>
+            !(
+              ov.school_id === activeSchoolId &&
+              ov.entityType === entityType &&
+              ov.entityId === entityId
+            )
+        );
+        return {
+          ...prev,
+          individualFeatureOverrides: [...remaining, ...nextOverridesForEntity],
+        };
+      });
+
+      const overrideCount = nextOverridesForEntity.length;
+      if (overrideCount === 0) {
+        addToast(`${personName} restored to global ${ENTITY_TYPE_LABELS[entityType]} defaults`, 'info');
+      } else {
+        addToast(
+          `Saved ${overrideCount} individual ${overrideCount === 1 ? 'override' : 'overrides'} for ${personName}`
+        );
+      }
+    },
+    [
+      activeSchoolId,
+      state.students,
+      state.conductors,
+      state.fleetManagers,
+      state.featurePolicies,
+      addToast,
+    ]
+  );
+
+  const resetIndividualPermission = useCallback(
+    (entityType: IndividualEntityType, entityId: string, permissionKey: string) => {
+      const permDef = getIndividualEditablePermissions(state.featurePolicies, entityType).find(
+        (p) => p.key === permissionKey
+      );
+      setState((prev) => ({
+        ...prev,
+        individualFeatureOverrides: prev.individualFeatureOverrides.filter(
+          (ov) =>
+            !(
+              ov.school_id === activeSchoolId &&
+              ov.entityType === entityType &&
+              ov.entityId === entityId &&
+              ov.permissionKey === permissionKey
+            )
+        ),
+      }));
+      addToast(
+        `${permDef?.label ?? 'Permission'} reset to global default`,
+        'info'
+      );
+    },
+    [activeSchoolId, state.featurePolicies, addToast]
+  );
+
+  const resetAllIndividualOverrides = useCallback(
+    (entityType: IndividualEntityType, entityId: string) => {
+      setState((prev) => ({
+        ...prev,
+        individualFeatureOverrides: prev.individualFeatureOverrides.filter(
+          (ov) =>
+            !(
+              ov.school_id === activeSchoolId &&
+              ov.entityType === entityType &&
+              ov.entityId === entityId
+            )
+        ),
+      }));
+      addToast('Individual permissions reset to global defaults', 'info');
+    },
+    [activeSchoolId, addToast]
+  );
+
   const resetDemoData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setState({
@@ -1093,12 +1261,14 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       buses: INITIAL_BUSES,
       students: INITIAL_STUDENTS,
       conductors: INITIAL_CONDUCTORS,
+      fleetManagers: INITIAL_FLEET_MANAGERS,
       trips: INITIAL_TRIPS,
       routes: INITIAL_ROUTES,
       attendance: INITIAL_ATTENDANCE,
       offlineAttendanceQueue: [],
       alerts: INITIAL_ALERTS,
       featurePolicies: INITIAL_FEATURE_POLICIES,
+      individualFeatureOverrides: [],
     });
     setTelemetryResetSignal((n) => n + 1);
     addToast('Demo data restored to default state', 'info');
@@ -1132,12 +1302,14 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       buses: scopedBuses,
       students: scopedStudents,
       conductors: scopedConductors,
+      fleetManagers: scopedFleetManagers,
       trips: scopedTrips,
       routes: scopedRoutes,
       attendance: scopedAttendance,
       offlineAttendanceQueue: scopedOfflineQueue,
       alerts: scopedAlerts,
       featurePolicies: state.featurePolicies,
+      individualFeatureOverrides: scopedIndividualOverrides,
       addToast,
       dismissToast,
       login,
@@ -1156,6 +1328,9 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       updateFeatureCategory,
       toggleFeatureCategoryState,
       resetFeaturePolicies,
+      saveIndividualFeatureOverrides,
+      resetIndividualPermission,
+      resetAllIndividualOverrides,
       updateAdminProfile,
       updateSchoolProfile,
       updatePreferences,
@@ -1178,11 +1353,13 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       scopedBuses,
       scopedStudents,
       scopedConductors,
+      scopedFleetManagers,
       scopedTrips,
       scopedRoutes,
       scopedAttendance,
       scopedOfflineQueue,
       scopedAlerts,
+      scopedIndividualOverrides,
       addToast,
       dismissToast,
       login,
@@ -1201,6 +1378,9 @@ export const TransitProvider: React.FC<{ children: React.ReactNode }> = ({ child
       updateFeatureCategory,
       toggleFeatureCategoryState,
       resetFeaturePolicies,
+      saveIndividualFeatureOverrides,
+      resetIndividualPermission,
+      resetAllIndividualOverrides,
       updateAdminProfile,
       updateSchoolProfile,
       updatePreferences,

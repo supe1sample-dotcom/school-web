@@ -36,7 +36,7 @@ const AttendanceRow = memo<AttendanceRowProps>(
       : 'bg-primary-container text-on-primary-container';
 
   return (
-    <tr>
+    <tr className="table-row-hover hover:bg-surface-container-low transition-colors">
       <td className="px-3 py-3 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
         {r.adm}
       </td>

@@ -1,6 +1,7 @@
 import React, { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
   ArrowUpDown,
+  Check,
   Download,
   FileSpreadsheet,
   Loader2,
@@ -9,6 +10,7 @@ import {
   Search,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { ExportModal } from '../components/ExportModal';
 import { LongPressButton } from '../components/LongPressButton';
@@ -21,64 +23,246 @@ import { parseSpreadsheetFile } from '../utils/excel';
 
 type SortKey = 'adm' | 'name' | 'grade' | 'bus';
 
+interface StudentDraft {
+  adm: string;
+  name: string;
+  grade: string;
+  section: string;
+  bus: string;
+  stop: string;
+  parent: string;
+  phone: string;
+}
+
 interface StudentRowProps {
   student: Student;
-  onEdit: (s: Student) => void;
+  isEditing: boolean;
+  draft: StudentDraft | null;
+  isSavingInline: boolean;
+  busOptions: string[];
+  gradeOptions: string[];
+  onStartEdit: (s: Student) => void;
+  onChangeDraft: (field: keyof StudentDraft, value: string) => void;
+  onSaveInline: () => void;
+  onCancelInline: () => void;
   onDelete: (id: string) => void;
 }
 
-const StudentRow = React.memo<StudentRowProps>(({ student: s, onEdit, onDelete }) => (
-  <tr className="table-row-hover hover:bg-surface-container-low transition-colors">
-    <td className="px-3 py-3 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
-      {s.adm}
-    </td>
-    <td className="px-3 py-3 font-title text-title-sm text-on-surface">{s.name}</td>
-    <td className="px-3 py-3 font-body text-body-md text-on-surface tabular-nums">
-      {s.grade.replace(/^Grade\s+/i, '')}
-    </td>
-    <td className="px-3 py-3 font-body text-body-md text-on-surface">{s.section}</td>
-    <td className="px-3 py-3">
-      {s.bus === 'Unassigned' ? (
-        <span className="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md whitespace-nowrap">
-          Unassigned
-        </span>
-      ) : (
-        <span className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md whitespace-nowrap">
-          {s.bus}
-        </span>
-      )}
-    </td>
-    <td className="px-3 py-3 font-body text-body-sm text-on-surface-variant">{s.stop}</td>
-    <td className="px-3 py-3">
-      <p className="font-body text-body-sm text-on-surface">{s.parent}</p>
-      <p className="font-body text-label-md text-on-surface-variant tabular-nums">{s.phone}</p>
-    </td>
-    <td className="px-3 py-3 text-right whitespace-nowrap">
-      <div className="inline-flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => onEdit(s)}
-          aria-label={`Edit ${s.name}`}
-          title="Edit Student"
-          className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-primary active:scale-[0.97] transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <Pencil className="w-4 h-4" aria-hidden="true" />
-        </button>
-        <LongPressButton
-          durationMs={2500}
-          onLongPress={() => onDelete(s.id)}
-          ariaLabel={`Hold 2.5s to delete ${s.name}`}
-          title="Hold for 2.5s to delete student"
-          fillClassName="bg-error/25"
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-outline-variant bg-surface text-on-surface-variant hover:border-error/50 hover:text-error font-label text-label-sm"
-        >
-          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Delete</span>
-        </LongPressButton>
-      </div>
-    </td>
-  </tr>
-));
+const StudentRow = React.memo<StudentRowProps>(
+  ({
+    student: s,
+    isEditing,
+    draft,
+    isSavingInline,
+    busOptions,
+    gradeOptions,
+    onStartEdit,
+    onChangeDraft,
+    onSaveInline,
+    onCancelInline,
+    onDelete,
+  }) => {
+    if (isEditing && draft) {
+      const mergedGrades = gradeOptions.includes(draft.grade)
+        ? gradeOptions
+        : [draft.grade, ...gradeOptions];
+      const mergedBuses = busOptions.includes(draft.bus) ? busOptions : [draft.bus, ...busOptions];
+
+      const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLSelectElement>) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onSaveInline();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          onCancelInline();
+        }
+      };
+
+      const inputCls =
+        'rounded border border-outline-variant bg-surface px-2 py-1 text-on-surface transition-colors focus:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
+      return (
+        <tr className="bg-primary-container/20 transition-colors">
+          <td className="px-3 py-2.5 whitespace-nowrap">
+            <input
+              type="text"
+              value={draft.adm}
+              onChange={(e) => onChangeDraft('adm', e.target.value)}
+              onKeyDown={handleKeyDown}
+              aria-label={`Admission number for ${s.name}`}
+              className={`${inputCls} w-28 font-mono text-mono-sm tabular-nums`}
+            />
+          </td>
+          <td className="px-3 py-2.5">
+            <input
+              type="text"
+              autoFocus
+              value={draft.name}
+              onChange={(e) => onChangeDraft('name', e.target.value)}
+              onKeyDown={handleKeyDown}
+              aria-label={`Student name for ${s.name}`}
+              className={`${inputCls} w-36 font-title text-title-sm`}
+            />
+          </td>
+          <td className="px-3 py-2.5">
+            <select
+              value={draft.grade}
+              onChange={(e) => onChangeDraft('grade', e.target.value)}
+              onKeyDown={handleKeyDown}
+              aria-label={`Class for ${s.name}`}
+              className={`${inputCls} w-24 font-body text-body-sm`}
+            >
+              {mergedGrades.map((g) => (
+                <option key={g} value={g}>
+                  {g.replace(/^Grade\s+/i, '')}
+                </option>
+              ))}
+            </select>
+          </td>
+          <td className="px-3 py-2.5">
+            <input
+              type="text"
+              value={draft.section}
+              onChange={(e) => onChangeDraft('section', e.target.value)}
+              onKeyDown={handleKeyDown}
+              aria-label={`Section for ${s.name}`}
+              className={`${inputCls} w-12 text-center font-body text-body-sm`}
+            />
+          </td>
+          <td className="px-3 py-2.5">
+            <select
+              value={draft.bus}
+              onChange={(e) => onChangeDraft('bus', e.target.value)}
+              onKeyDown={handleKeyDown}
+              aria-label={`Assigned bus for ${s.name}`}
+              className={`${inputCls} w-28 font-body text-body-sm`}
+            >
+              {mergedBuses.map((b) => (
+                <option key={b} value={b}>
+                  {b}
+                </option>
+              ))}
+            </select>
+          </td>
+          <td className="px-3 py-2.5">
+            <input
+              type="text"
+              value={draft.stop}
+              onChange={(e) => onChangeDraft('stop', e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Stop name"
+              aria-label={`Assigned stop for ${s.name}`}
+              className={`${inputCls} w-36 font-body text-body-sm`}
+            />
+          </td>
+          <td className="px-3 py-2.5">
+            <div className="flex flex-col gap-1">
+              <input
+                type="text"
+                value={draft.parent}
+                onChange={(e) => onChangeDraft('parent', e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Parent name"
+                aria-label={`Parent name for ${s.name}`}
+                className={`${inputCls} w-32 font-body text-body-sm`}
+              />
+              <input
+                type="tel"
+                value={draft.phone}
+                onChange={(e) => onChangeDraft('phone', e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="+1 555-0100"
+                aria-label={`Parent phone for ${s.name}`}
+                className={`${inputCls} w-32 font-body text-label-md tabular-nums`}
+              />
+            </div>
+          </td>
+          <td className="px-3 py-2.5 text-right whitespace-nowrap">
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={isSavingInline}
+                onClick={onSaveInline}
+                aria-label={`Save changes for ${s.name}`}
+                className="min-h-11 sm:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-navy font-label text-label-sm active:scale-[0.97] transition-[background-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              >
+                {isSavingInline ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                <span>{isSavingInline ? 'Saving...' : 'Save'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={isSavingInline}
+                onClick={onCancelInline}
+                aria-label={`Cancel editing ${s.name}`}
+                title="Cancel"
+                className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-1.5 rounded border border-outline-variant bg-surface text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-[0.97] transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </td>
+        </tr>
+      );
+    }
+
+    return (
+      <tr className="table-row-hover hover:bg-surface-container-low transition-colors">
+        <td className="px-3 py-3 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
+          {s.adm}
+        </td>
+        <td className="px-3 py-3 font-title text-title-sm text-on-surface">{s.name}</td>
+        <td className="px-3 py-3 font-body text-body-md text-on-surface tabular-nums">
+          {s.grade.replace(/^Grade\s+/i, '')}
+        </td>
+        <td className="px-3 py-3 font-body text-body-md text-on-surface">{s.section}</td>
+        <td className="px-3 py-3">
+          {s.bus === 'Unassigned' ? (
+            <span className="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md whitespace-nowrap">
+              Unassigned
+            </span>
+          ) : (
+            <span className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-md whitespace-nowrap">
+              {s.bus}
+            </span>
+          )}
+        </td>
+        <td className="px-3 py-3 font-body text-body-sm text-on-surface-variant">{s.stop}</td>
+        <td className="px-3 py-3">
+          <p className="font-body text-body-sm text-on-surface">{s.parent}</p>
+          <p className="font-body text-label-md text-on-surface-variant tabular-nums">{s.phone}</p>
+        </td>
+        <td className="px-3 py-3 text-right whitespace-nowrap">
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onStartEdit(s)}
+              aria-label={`Edit ${s.name}`}
+              title="Edit Student"
+              className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center p-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-primary active:scale-[0.97] transition-[background-color,color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Pencil className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <LongPressButton
+              durationMs={2500}
+              onLongPress={() => onDelete(s.id)}
+              ariaLabel={`Hold 2.5s to delete ${s.name}`}
+              title="Hold for 2.5s to delete student"
+              fillClassName="bg-error/25"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-outline-variant bg-surface text-on-surface-variant hover:border-error/50 hover:text-error font-label text-label-sm"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Delete</span>
+            </LongPressButton>
+          </div>
+        </td>
+      </tr>
+    );
+  }
+);
 StudentRow.displayName = 'StudentRow';
 
 export const StudentsPage: React.FC = () => {
@@ -118,9 +302,8 @@ export const StudentsPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(8);
   const [exportOpen, setExportOpen] = useState(false);
 
-  // Modals
+  // Add Student Modal
   const [formOpen, setFormOpen] = useState(false);
-  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [formState, setFormState] = useState({
     name: '',
     adm: '',
@@ -134,6 +317,12 @@ export const StudentsPage: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
+  // Inline Table Row Edit State
+  const [inlineEditingId, setInlineEditingId] = useState<string | null>(null);
+  const [inlineDraft, setInlineDraft] = useState<StudentDraft | null>(null);
+  const [inlineError, setInlineError] = useState('');
+  const [isSavingInline, setIsSavingInline] = useState(false);
+
   // Quick Excel Import Modal
   const [importOpen, setImportOpen] = useState(false);
   const [importFilename, setImportFilename] = useState('No file selected');
@@ -146,6 +335,11 @@ export const StudentsPage: React.FC = () => {
   const busOptions = useMemo(
     () => Array.from(new Set([...buses.map((b) => b.number), 'Unassigned'])),
     [buses]
+  );
+
+  const gradeOptions = useMemo(
+    () => ['Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'],
+    []
   );
 
   const filteredStudents = useMemo(() => {
@@ -201,7 +395,6 @@ export const StudentsPage: React.FC = () => {
   };
 
   const openAddModal = () => {
-    setEditingStudent(null);
     setFormError('');
     setIsSaving(false);
     setFormState({
@@ -217,13 +410,13 @@ export const StudentsPage: React.FC = () => {
     setFormOpen(true);
   };
 
-  const openEditModal = useCallback((s: Student) => {
-    setEditingStudent(s);
-    setFormError('');
-    setIsSaving(false);
-    setFormState({
-      name: s.name,
+  const handleStartInlineEdit = useCallback((s: Student) => {
+    setInlineEditingId(s.id);
+    setInlineError('');
+    setIsSavingInline(false);
+    setInlineDraft({
       adm: s.adm,
+      name: s.name,
       grade: s.grade,
       section: s.section,
       bus: s.bus,
@@ -231,15 +424,45 @@ export const StudentsPage: React.FC = () => {
       parent: s.parent,
       phone: s.phone,
     });
-    setFormOpen(true);
   }, []);
+
+  const handleChangeInlineDraft = useCallback((field: keyof StudentDraft, value: string) => {
+    setInlineError('');
+    setInlineDraft((prev) => (prev ? { ...prev, [field]: value } : prev));
+  }, []);
+
+  const handleCancelInlineEdit = useCallback(() => {
+    setInlineEditingId(null);
+    setInlineDraft(null);
+    setInlineError('');
+    setIsSavingInline(false);
+  }, []);
+
+  const handleSaveInlineEdit = useCallback(() => {
+    if (!inlineEditingId || !inlineDraft || isSavingInline) return;
+    setIsSavingInline(true);
+    const res = saveStudent({
+      id: inlineEditingId,
+      ...inlineDraft,
+    });
+    if (!res.ok) {
+      setIsSavingInline(false);
+      const errMsg = res.error || 'Unable to save student.';
+      setInlineError(errMsg);
+      addToast(errMsg, 'error');
+      return;
+    }
+    setIsSavingInline(false);
+    setInlineEditingId(null);
+    setInlineDraft(null);
+    setInlineError('');
+  }, [inlineEditingId, inlineDraft, isSavingInline, saveStudent, addToast]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
     setIsSaving(true);
     const res = saveStudent({
-      id: editingStudent?.id,
       ...formState,
     });
     if (!res.ok) {
@@ -466,6 +689,22 @@ export const StudentsPage: React.FC = () => {
 
       {/* D. Student Table */}
       <section className="bg-surface border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+        {inlineError && (
+          <div
+            role="alert"
+            className="px-4 py-2.5 border-b border-error/25 bg-error-container text-on-error-container font-body text-body-sm flex items-center justify-between gap-3"
+          >
+            <span>{inlineError}</span>
+            <button
+              type="button"
+              onClick={() => setInlineError('')}
+              aria-label="Dismiss error"
+              className="p-1 rounded hover:bg-error/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
         <div className="overflow-auto max-h-[65vh]">
           <table className="w-full text-left border-collapse min-w-[780px]">
             <thead className="sticky top-0 z-10 bg-surface-container-low border-b border-outline-variant shadow-[inset_0_-1px_0_var(--color-outline-variant)]">
@@ -532,14 +771,25 @@ export const StudentsPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                pageRows.map((s) => (
-                  <StudentRow
-                    key={s.id}
-                    student={s}
-                    onEdit={openEditModal}
-                    onDelete={deleteStudent}
-                  />
-                ))
+                pageRows.map((s) => {
+                  const rowIsEditing = inlineEditingId === s.id;
+                  return (
+                    <StudentRow
+                      key={s.id}
+                      student={s}
+                      isEditing={rowIsEditing}
+                      draft={rowIsEditing ? inlineDraft : null}
+                      isSavingInline={isSavingInline}
+                      busOptions={busOptions}
+                      gradeOptions={gradeOptions}
+                      onStartEdit={handleStartInlineEdit}
+                      onChangeDraft={handleChangeInlineDraft}
+                      onSaveInline={handleSaveInlineEdit}
+                      onCancelInline={handleCancelInlineEdit}
+                      onDelete={deleteStudent}
+                    />
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -591,11 +841,11 @@ export const StudentsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Add / Edit Student Modal */}
+      {/* Add Student Modal */}
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingStudent ? 'Edit Student' : 'Add Student'}
+        title="Add Student"
         subtitle="Enter student details and bus stop assignment."
         maxWidthClass="max-w-xl"
       >

@@ -1,27 +1,38 @@
-import React, { useMemo, useState } from 'react';
+import React, { useDeferredValue, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
   Ban,
+  Briefcase,
   BusFront,
   Check,
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  GraduationCap,
   Info,
+  Layers,
   LayoutDashboard,
   MapPin,
   PhoneCall,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   Smartphone,
   UserCheck,
+  X,
 } from 'lucide-react';
 import { FeatureConfigPanel } from '../components/FeatureConfigPanel';
+import { IndividualChangesTable } from '../components/IndividualChangesTable';
+import {
+  IndividualFeaturePanel,
+  SelectedIndividualTarget,
+} from '../components/IndividualFeaturePanel';
 import { Modal } from '../components/Modal';
 import {
   applyQuickToggleCategory,
   computeCategoryState,
+  computeIndividualSettingChangeRows,
   countEnabledPermissions,
   FEATURE_STATE_LABELS,
   formatPolicyTimestamp,
@@ -30,8 +41,10 @@ import {
 import { useTransit } from '../store/TransitContext';
 import {
   FeatureCategoryId,
+  FeatureEntityFilter,
   FeatureOperationalState,
   FeaturePolicyCategory,
+  IndividualEntityType,
 } from '../types/transit';
 
 const CATEGORY_ICONS: Record<FeatureCategoryId, React.FC<{ className?: string }>> = {
@@ -44,6 +57,38 @@ const CATEGORY_ICONS: Record<FeatureCategoryId, React.FC<{ className?: string }>
   fleetManager: BusFront,
   schoolDashboard: LayoutDashboard,
 };
+
+const ENTITY_FILTER_OPTIONS: {
+  id: FeatureEntityFilter;
+  label: string;
+  description: string;
+  icon: React.FC<{ className?: string }>;
+}[] = [
+  {
+    id: 'student',
+    label: 'Student',
+    description: 'Parent App controls per student',
+    icon: GraduationCap,
+  },
+  {
+    id: 'conductor',
+    label: 'Conductor',
+    description: 'Bus App permissions per conductor',
+    icon: UserCheck,
+  },
+  {
+    id: 'fleetManager',
+    label: 'Fleet Manager',
+    description: 'Fleet console permissions per supervisor',
+    icon: Briefcase,
+  },
+  {
+    id: 'general',
+    label: 'General',
+    description: 'Global school-wide feature policies',
+    icon: Layers,
+  },
+];
 
 function getStateDisplay(state: FeatureOperationalState) {
   switch (state) {
@@ -70,12 +115,33 @@ function getStateDisplay(state: FeatureOperationalState) {
 
 export const FeatureManagementPage: React.FC = () => {
   const {
+    activeSchoolId,
+    students,
+    conductors,
+    fleetManagers,
     featurePolicies,
+    individualFeatureOverrides,
     adminProfile,
     updateFeatureCategory,
     toggleFeatureCategoryState,
     resetFeaturePolicies,
+    saveIndividualFeatureOverrides,
+    resetIndividualPermission,
+    resetAllIndividualOverrides,
   } = useTransit();
+
+  const editorAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const [entityFilter, setEntityFilter] = useState<FeatureEntityFilter>('general');
+  const [individualSearch, setIndividualSearch] = useState('');
+  const deferredSearch = useDeferredValue(individualSearch);
+  const [selectedEntityIds, setSelectedEntityIds] = useState<
+    Record<IndividualEntityType, string>
+  >(() => ({
+    student: students[0]?.id ?? '',
+    conductor: conductors[0]?.id ?? '',
+    fleetManager: fleetManagers[0]?.id ?? '',
+  }));
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<FeatureCategoryId | null>(null);
   const [pendingQuickAction, setPendingQuickAction] = useState<{
@@ -88,6 +154,91 @@ export const FeatureManagementPage: React.FC = () => {
     () => featurePolicies.find((c) => c.id === selectedCategoryId) ?? null,
     [featurePolicies, selectedCategoryId]
   );
+
+  // Derived change rows for Individual Settings Changes table (school-scoped & global-diff checked)
+  const individualChangeRows = useMemo(
+    () =>
+      computeIndividualSettingChangeRows({
+        schoolId: activeSchoolId,
+        policies: featurePolicies,
+        overrides: individualFeatureOverrides,
+        students,
+        conductors,
+        fleetManagers,
+      }),
+    [
+      activeSchoolId,
+      featurePolicies,
+      individualFeatureOverrides,
+      students,
+      conductors,
+      fleetManagers,
+    ]
+  );
+
+  const overrideCountsByEntity = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of individualChangeRows) {
+      const k = `${row.entityType}:${row.entityId}`;
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    return counts;
+  }, [individualChangeRows]);
+
+  // Normalized list of searchable individuals for active entity filter
+  const entityCandidates = useMemo<SelectedIndividualTarget[]>(() => {
+    if (entityFilter === 'student') {
+      return students.map((s) => ({
+        entityType: 'student',
+        id: s.id,
+        name: s.name,
+        secondaryId: s.adm,
+        metaText: `${s.grade} - ${s.section} · ${s.bus} · Parent: ${s.parent}`,
+      }));
+    }
+    if (entityFilter === 'conductor') {
+      return conductors.map((c) => ({
+        entityType: 'conductor',
+        id: c.id,
+        name: c.name,
+        secondaryId: c.id,
+        metaText: `${c.bus} · ${c.status}`,
+        isAccountDisabled: c.status === 'Disabled',
+      }));
+    }
+    if (entityFilter === 'fleetManager') {
+      return fleetManagers.map((fm) => ({
+        entityType: 'fleetManager',
+        id: fm.id,
+        name: fm.name,
+        secondaryId: fm.id,
+        metaText: `${fm.zone} · ${fm.status}`,
+        isAccountDisabled: fm.status === 'Disabled',
+      }));
+    }
+    return [];
+  }, [entityFilter, students, conductors, fleetManagers]);
+
+  const filteredCandidates = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    if (!q) return entityCandidates;
+    return entityCandidates.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.secondaryId.toLowerCase().includes(q)
+    );
+  }, [entityCandidates, deferredSearch]);
+
+  const selectedIndividualTarget = useMemo<SelectedIndividualTarget | null>(() => {
+    if (entityFilter === 'general') return null;
+    const preferredId = selectedEntityIds[entityFilter];
+    return (
+      entityCandidates.find((item) => item.id === preferredId) ??
+      filteredCandidates[0] ??
+      entityCandidates[0] ??
+      null
+    );
+  }, [entityFilter, selectedEntityIds, entityCandidates, filteredCandidates]);
 
   const quickActionPreview = useMemo(() => {
     if (!pendingQuickAction) return null;
@@ -138,6 +289,30 @@ export const FeatureManagementPage: React.FC = () => {
     [featurePolicies]
   );
 
+  const handleSelectEntityFilter = (nextFilter: FeatureEntityFilter) => {
+    setEntityFilter(nextFilter);
+    setSelectedCategoryId(null);
+    setIndividualSearch('');
+  };
+
+  const handleSelectIndividual = (entityType: IndividualEntityType, entityId: string) => {
+    setSelectedEntityIds((prev) => ({
+      ...prev,
+      [entityType]: entityId,
+    }));
+  };
+
+  const handleEditFromTable = (entityType: IndividualEntityType, entityId: string) => {
+    setSelectedCategoryId(null);
+    setEntityFilter(entityType);
+    setIndividualSearch('');
+    setSelectedEntityIds((prev) => ({
+      ...prev,
+      [entityType]: entityId,
+    }));
+    editorAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const handleQuickSwitch = (cat: FeaturePolicyCategory) => {
     const current = computeCategoryState(cat);
     setPendingQuickAction({
@@ -146,20 +321,19 @@ export const FeatureManagementPage: React.FC = () => {
     });
   };
 
-  if (selectedCategory) {
-    return (
-      <FeatureConfigPanel
-        category={selectedCategory}
-        updatedByName={adminProfile.name}
-        onSave={updateFeatureCategory}
-        onBack={() => setSelectedCategoryId(null)}
-      />
-    );
-  }
+  const searchPlaceholder =
+    entityFilter === 'student'
+      ? 'Search student by name or admission number (e.g. ADM-2026-001)...'
+      : entityFilter === 'conductor'
+        ? 'Search conductor by name or ID (e.g. CND-201)...'
+        : 'Search fleet manager by name or ID (e.g. FM-301)...';
 
   return (
-    <div className="p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-section">
-      {/* Header */}
+    <div
+      ref={editorAnchorRef}
+      className="p-gutter-md lg:p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-section"
+    >
+      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="font-body text-body-sm text-on-surface-variant">
@@ -169,26 +343,245 @@ export const FeatureManagementPage: React.FC = () => {
             Centralized Feature Control
           </h1>
           <p className="font-body text-body-md text-on-surface-variant mt-1">
-            Enable, disable, or partially configure system features across School Dashboard, Bus App, Parent App, and Fleet Manager.
+            Manage global feature policies across connected apps or configure individual permission overrides for students, conductors, and fleet managers.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setResetDefaultsOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-[background-color,transform] shrink-0 self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <RotateCcw className="w-4 h-4" aria-hidden="true" />
-          <span>Restore Enabled Defaults</span>
-        </button>
+        {entityFilter === 'general' && !selectedCategory && (
+          <button
+            type="button"
+            onClick={() => setResetDefaultsOpen(true)}
+            className="min-h-11 sm:min-h-0 inline-flex items-center gap-2 px-4 py-2 rounded bg-surface border border-outline-variant font-label text-label-lg text-on-surface hover:bg-surface-container-low active:scale-[0.97] transition-[background-color,transform] shrink-0 self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+            <span>Restore Enabled Defaults</span>
+          </button>
+        )}
       </div>
 
-      {/* Feature Category Cards Grid */}
+      {/* 1. Entity Type Filter */}
       <section
-        aria-label="System feature categories"
-        className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"
+        aria-label="Entity type filter"
+        className="bg-surface border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-3"
       >
-        {featurePolicies.map((cat) => {
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-title text-title-sm text-on-surface">
+              Filter by Entity Type
+            </h2>
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Choose an individual role to customize dedicated app permissions, or select General for global defaults.
+            </p>
+          </div>
+          {individualChangeRows.length > 0 && (
+            <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
+              {individualChangeRows.length} active individual{' '}
+              {individualChangeRows.length === 1 ? 'override' : 'overrides'}
+            </span>
+          )}
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Feature management scope"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+        >
+          {ENTITY_FILTER_OPTIONS.map((option) => {
+            const Icon = option.icon;
+            const active = entityFilter === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelectEntityFilter(option.id)}
+                className={`min-h-11 px-3.5 py-2.5 rounded-lg border text-left flex items-center gap-3 active:scale-[0.98] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  active
+                    ? 'bg-primary-container/60 border-primary text-on-surface'
+                    : 'bg-surface-container-low/50 border-outline-variant text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                }`}
+              >
+                <div
+                  className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 ${
+                    active
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface border border-outline-variant text-on-surface-variant'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-label text-label-lg text-on-surface truncate">
+                    {option.label}
+                  </div>
+                  <div className="font-body text-body-sm text-on-surface-variant truncate hidden sm:block">
+                    {option.description}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 2 & 3. Individual Search + Selected Individual's Dedicated App Control OR Global Policies */}
+      {entityFilter !== 'general' ? (
+        <div className="flex flex-col gap-section">
+          {/* Individual Search & Picker */}
+          <section
+            aria-label={`Search ${entityFilter}`}
+            className="bg-surface border border-outline-variant rounded-lg overflow-hidden"
+          >
+            <div className="px-gutter-lg py-4 border-b border-outline-variant bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="font-title text-title-md text-on-surface">
+                  Select{' '}
+                  {entityFilter === 'student'
+                    ? 'Student'
+                    : entityFilter === 'conductor'
+                      ? 'Conductor'
+                      : 'Fleet Manager'}
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  {entityFilter === 'student'
+                    ? 'Search by student name or admission number to manage Parent App permissions.'
+                    : entityFilter === 'conductor'
+                      ? 'Search by conductor name or ID to manage Bus App permissions.'
+                      : 'Search by fleet manager name or ID to manage Fleet Manager permissions.'}
+                </p>
+              </div>
+              <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant shrink-0">
+                {filteredCandidates.length} of {entityCandidates.length} shown
+              </span>
+            </div>
+
+            <div className="p-gutter-lg flex flex-col gap-3">
+              <div className="relative">
+                <Search
+                  className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={individualSearch}
+                  onChange={(e) => setIndividualSearch(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder}
+                  className="w-full min-h-11 sm:min-h-0 pl-9 pr-9 py-2 rounded border border-outline-variant bg-surface text-body-md text-on-surface placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary"
+                />
+                {individualSearch && (
+                  <button
+                    type="button"
+                    aria-label="Clear individual search"
+                    onClick={() => setIndividualSearch('')}
+                    className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              {filteredCandidates.length === 0 ? (
+                <div className="py-6 text-center border border-dashed border-outline-variant rounded-md">
+                  <p className="font-title text-title-sm text-on-surface">No matching records found</p>
+                  <p className="font-body text-body-sm text-on-surface-variant mt-0.5">
+                    Try another name or identifier.
+                  </p>
+                </div>
+              ) : (
+                <div
+                  role="listbox"
+                  aria-label="Matching individuals"
+                  className="divide-y divide-outline-variant border border-outline-variant rounded-md max-h-56 overflow-y-auto"
+                >
+                  {filteredCandidates.map((person) => {
+                    const isSelected = selectedIndividualTarget?.id === person.id;
+                    const activeOverrideCount =
+                      overrideCountsByEntity.get(`${person.entityType}:${person.id}`) ?? 0;
+
+                    return (
+                      <button
+                        key={person.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelectIndividual(person.entityType, person.id)}
+                        className={`w-full px-3.5 py-2.5 text-left flex flex-wrap items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${
+                          isSelected
+                            ? 'bg-primary-container/50 text-on-surface'
+                            : 'bg-surface hover:bg-surface-container-low text-on-surface'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-title text-title-sm text-on-surface">
+                              {person.name}
+                            </span>
+                            <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
+                              {person.secondaryId}
+                            </span>
+                            {person.isAccountDisabled && (
+                              <span className="font-label text-label-sm text-error">
+                                · Account Disabled
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-body text-body-sm text-on-surface-variant truncate">
+                            {person.metaText}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          {activeOverrideCount > 0 && (
+                            <span className="font-mono text-mono-sm tabular-nums text-warning bg-warning-container/70 border border-warning/25 px-2 py-0.5 rounded">
+                              {activeOverrideCount}{' '}
+                              {activeOverrideCount === 1 ? 'override' : 'overrides'}
+                            </span>
+                          )}
+                          <span
+                            className={`font-label text-label-md ${
+                              isSelected ? 'text-primary font-semibold' : 'text-on-surface-variant'
+                            }`}
+                          >
+                            {isSelected ? 'Selected' : 'Select'}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* Dedicated App Control Card for Selected Individual */}
+          {selectedIndividualTarget && (
+            <IndividualFeaturePanel
+              key={`${selectedIndividualTarget.entityType}:${selectedIndividualTarget.id}`}
+              target={selectedIndividualTarget}
+              schoolId={activeSchoolId}
+              policies={featurePolicies}
+              overrides={individualFeatureOverrides}
+              onSave={saveIndividualFeatureOverrides}
+              onResetAll={resetAllIndividualOverrides}
+            />
+          )}
+        </div>
+      ) : selectedCategory ? (
+        <FeatureConfigPanel
+          category={selectedCategory}
+          updatedByName={adminProfile.name}
+          onSave={updateFeatureCategory}
+          onBack={() => setSelectedCategoryId(null)}
+        />
+      ) : (
+        /* General Global Feature Category Cards Grid */
+        <section
+          aria-label="System feature categories"
+          className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"
+        >
+          {featurePolicies.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.id];
             const state = computeCategoryState(cat);
             const stateDisplay = getStateDisplay(state);
@@ -270,7 +663,7 @@ export const FeatureManagementPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedCategoryId(cat.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low hover:border-primary/50 active:scale-[0.97] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="min-h-11 sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low hover:border-primary/50 active:scale-[0.97] transition-[background-color,border-color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                     <span>Configure</span>
@@ -279,9 +672,17 @@ export const FeatureManagementPage: React.FC = () => {
               </article>
             );
           })}
-      </section>
+        </section>
+      )}
 
-      {/* Confirmation & Changes Modal for Quick Toggle */}
+      {/* 5. Individual Settings Changes Table (Always Visible Regardless of Filter) */}
+      <IndividualChangesTable
+        rows={individualChangeRows}
+        onEditIndividual={handleEditFromTable}
+        onResetPermission={resetIndividualPermission}
+      />
+
+      {/* Confirmation & Changes Modal for Global Quick Toggle */}
       <Modal
         open={Boolean(quickActionPreview)}
         onClose={() => setPendingQuickAction(null)}
@@ -359,7 +760,6 @@ export const FeatureManagementPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Operational Status Transition */}
               <div className="rounded-md border border-outline-variant bg-surface-container-low px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-label text-label-md text-on-surface-variant">
                   Operational status
@@ -436,7 +836,7 @@ export const FeatureManagementPage: React.FC = () => {
         })()}
       </Modal>
 
-      {/* Restore Defaults Confirmation Modal */}
+      {/* Restore Global Defaults Confirmation Modal */}
       <Modal
         open={resetDefaultsOpen}
         onClose={() => setResetDefaultsOpen(false)}

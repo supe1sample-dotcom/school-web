@@ -1,8 +1,14 @@
 import {
+  Conductor,
   FeatureCategoryId,
   FeatureOperationalState,
   FeaturePermissionItem,
   FeaturePolicyCategory,
+  FleetManager,
+  IndividualEntityType,
+  IndividualFeatureOverride,
+  IndividualSettingChangeRow,
+  Student,
   TargetAppId,
 } from '../types/transit';
 
@@ -213,36 +219,50 @@ export const INITIAL_FEATURE_POLICIES: FeaturePolicyCategory[] = [
     updatedBy: 'Dr. Elena Vance',
     permissions: [
       {
-        key: 'tripStartEnd',
-        label: 'Trip Starting & Ending',
-        description: 'Allow active conductors to start scheduled trips and close completed trips in the Bus App.',
+        key: 'tripStart',
+        label: 'Start Trip',
+        description: 'Allow active conductors to start scheduled pickup or drop trips in the Bus App.',
+        group: 'Trip Controls',
+        enabled: true,
+      },
+      {
+        key: 'tripEnd',
+        label: 'End Trip',
+        description: 'Allow active conductors to close completed trips cleanly in the Bus App.',
         group: 'Trip Controls',
         enabled: true,
       },
       {
         key: 'attendanceAccess',
-        label: 'Conductor Attendance Access',
-        description: 'Allow conductors to open student manifests and submit boarding records.',
+        label: 'Attendance Marking',
+        description: 'Allow conductors to open student manifests and submit boarding or absent marks.',
+        group: 'Operational Access',
+        enabled: true,
+      },
+      {
+        key: 'attendanceCorrections',
+        label: 'Attendance Corrections',
+        description: 'Allow conductors to edit or undo recent boarding marks during an active trip.',
         group: 'Operational Access',
         enabled: true,
       },
       {
         key: 'routeViewing',
-        label: 'Route & Stop Viewing',
+        label: 'Route Access',
         description: 'Display assigned route stop lists and pickup/drop sequences to conductors.',
         group: 'Operational Access',
         enabled: true,
       },
       {
         key: 'gpsAccess',
-        label: 'Conductor GPS Access',
-        description: 'Allow the Bus App to read location services and display route position status.',
+        label: 'GPS Access',
+        description: 'Allow the Bus App to read location services and stream live route coordinates.',
         group: 'Operational Access',
         enabled: true,
       },
       {
         key: 'tripHistoryAccess',
-        label: 'Trip History Access',
+        label: 'Trip History',
         description: 'Allow conductors to review previously completed trip summaries on their device.',
         group: 'History & Safeguards',
         enabled: true,
@@ -308,7 +328,7 @@ export const INITIAL_FEATURE_POLICIES: FeaturePolicyCategory[] = [
       },
       {
         key: 'etaVisibility',
-        label: 'ETA Visibility',
+        label: 'ETA',
         description: 'Display estimated arrival countdowns for the assigned stop.',
         group: 'Real-Time Journey',
         enabled: true,
@@ -336,14 +356,14 @@ export const INITIAL_FEATURE_POLICIES: FeaturePolicyCategory[] = [
       },
       {
         key: 'notifications',
-        label: 'Parent Push Notifications',
+        label: 'Push Notifications',
         description: 'Deliver boarding, arrival, and delay alert notifications to parent devices.',
         group: 'Attendance & Alerts',
         enabled: true,
       },
       {
         key: 'multipleChildren',
-        label: 'Multiple Children Switcher',
+        label: 'Multi-Child Access',
         description: 'Allow families with multiple enrolled students to switch between children in one account.',
         group: 'Account Capabilities',
         enabled: true,
@@ -364,21 +384,21 @@ export const INITIAL_FEATURE_POLICIES: FeaturePolicyCategory[] = [
     permissions: [
       {
         key: 'fleetDashboard',
-        label: 'Fleet Dashboard Overview',
-        description: 'Grant access to the Fleet Manager KPI and operational overview screen.',
+        label: 'Bus Monitoring',
+        description: 'Grant access to real-time bus monitoring, status metrics, and fleet overview.',
         group: 'Monitoring Views',
         enabled: true,
       },
       {
         key: 'liveMap',
-        label: 'Fleet Live Map',
+        label: 'Live Tracking',
         description: 'Allow Fleet Manager operators to view live vehicle locations across all routes.',
         group: 'Monitoring Views',
         enabled: true,
       },
       {
         key: 'alerts',
-        label: 'Fleet Alerts Feed',
+        label: 'Alerts',
         description: 'Surface GPS delays, offline warnings, and trip alerts in Fleet Manager.',
         group: 'Monitoring Views',
         enabled: true,
@@ -413,7 +433,7 @@ export const INITIAL_FEATURE_POLICIES: FeaturePolicyCategory[] = [
       },
       {
         key: 'tripRecords',
-        label: 'Trip Records Archive',
+        label: 'Trip Records',
         description: 'Enable access to completed trip logs and schedule compliance records.',
         group: 'Operations & Directory',
         enabled: true,
@@ -610,14 +630,21 @@ export function mergePersistedFeaturePolicies(
           : seedCat.appPermissions[app];
     }
 
-    const nextPermissions = seedCat.permissions.map((seedPerm) => ({
-      ...seedPerm,
-      enabled: seedPerm.locked
-        ? true
-        : existingPermMap.has(seedPerm.key)
-          ? Boolean(existingPermMap.get(seedPerm.key))
-          : seedPerm.enabled,
-    }));
+    const nextPermissions = seedCat.permissions.map((seedPerm) => {
+      if (seedPerm.locked) {
+        return { ...seedPerm, enabled: true };
+      }
+      if (existingPermMap.has(seedPerm.key)) {
+        return { ...seedPerm, enabled: Boolean(existingPermMap.get(seedPerm.key)) };
+      }
+      if (
+        (seedPerm.key === 'tripStart' || seedPerm.key === 'tripEnd') &&
+        existingPermMap.has('tripStartEnd')
+      ) {
+        return { ...seedPerm, enabled: Boolean(existingPermMap.get('tripStartEnd')) };
+      }
+      return { ...seedPerm };
+    });
 
     return {
       ...seedCat,
@@ -675,3 +702,231 @@ export function formatPolicyTimestamp(isoString: string): string {
     return 'Recently updated';
   }
 }
+
+export const ENTITY_TYPE_LABELS: Record<IndividualEntityType, 'Student' | 'Conductor' | 'Fleet Manager'> = {
+  student: 'Student',
+  conductor: 'Conductor',
+  fleetManager: 'Fleet Manager',
+};
+
+export interface EntityPolicyScopeConfig {
+  entityType: IndividualEntityType;
+  label: 'Student' | 'Conductor' | 'Fleet Manager';
+  categoryId: FeatureCategoryId;
+  cardTitle: string;
+  cardDescription: string;
+  permissionKeys: string[];
+}
+
+export const ENTITY_POLICY_CONFIG: Record<IndividualEntityType, EntityPolicyScopeConfig> = {
+  student: {
+    entityType: 'student',
+    label: 'Student',
+    categoryId: 'parentApp',
+    cardTitle: 'Parent App Control',
+    cardDescription:
+      'Override Parent App modules for this student. Unchanged settings inherit the global Parent App policy.',
+    permissionKeys: [
+      'liveTracking',
+      'etaVisibility',
+      'busDetails',
+      'attendanceVisibility',
+      'attendanceHistory',
+      'notifications',
+      'multipleChildren',
+    ],
+  },
+  conductor: {
+    entityType: 'conductor',
+    label: 'Conductor',
+    categoryId: 'conductor',
+    cardTitle: 'Conductor & Bus App Control',
+    cardDescription:
+      'Override Bus App operational permissions for this conductor. Unchanged settings inherit the global Conductor Management policy.',
+    permissionKeys: [
+      'tripStart',
+      'tripEnd',
+      'attendanceAccess',
+      'attendanceCorrections',
+      'routeViewing',
+      'gpsAccess',
+      'tripHistoryAccess',
+      'disabledAccountBlock',
+    ],
+  },
+  fleetManager: {
+    entityType: 'fleetManager',
+    label: 'Fleet Manager',
+    categoryId: 'fleetManager',
+    cardTitle: 'Fleet Manager Control',
+    cardDescription:
+      'Override Fleet Manager console modules for this supervisor. Unchanged settings inherit the global Fleet Manager policy.',
+    permissionKeys: [
+      'fleetDashboard',
+      'liveMap',
+      'tripRecords',
+      'busManagement',
+      'conductorManagement',
+      'alerts',
+    ],
+  },
+};
+
+export interface ResolvedIndividualPermission extends FeaturePermissionItem {
+  globalDefault: boolean;
+  isOverridden: boolean;
+}
+
+export function getIndividualCategory(
+  policies: FeaturePolicyCategory[],
+  entityType: IndividualEntityType
+): FeaturePolicyCategory | undefined {
+  const categoryId = ENTITY_POLICY_CONFIG[entityType].categoryId;
+  return policies.find((c) => c.id === categoryId);
+}
+
+export function getIndividualEditablePermissions(
+  policies: FeaturePolicyCategory[],
+  entityType: IndividualEntityType
+): FeaturePermissionItem[] {
+  const config = ENTITY_POLICY_CONFIG[entityType];
+  const category = getIndividualCategory(policies, entityType);
+  if (!category) return [];
+  const allowedOrder = new Map(config.permissionKeys.map((key, index) => [key, index]));
+  return category.permissions
+    .filter((perm) => allowedOrder.has(perm.key))
+    .sort((a, b) => (allowedOrder.get(a.key) ?? 0) - (allowedOrder.get(b.key) ?? 0));
+}
+
+export function resolveIndividualPermissions(
+  policies: FeaturePolicyCategory[],
+  overrides: IndividualFeatureOverride[],
+  schoolId: string,
+  entityType: IndividualEntityType,
+  entityId: string
+): ResolvedIndividualPermission[] {
+  const globalPermissions = getIndividualEditablePermissions(policies, entityType);
+  const overrideMap = new Map<string, boolean>();
+  for (const ov of overrides) {
+    if (
+      ov.school_id === schoolId &&
+      ov.entityType === entityType &&
+      ov.entityId === entityId
+    ) {
+      overrideMap.set(ov.permissionKey, ov.enabled);
+    }
+  }
+
+  return globalPermissions.map((perm) => {
+    const globalDefault = perm.locked ? true : perm.enabled;
+    if (perm.locked) {
+      return {
+        ...perm,
+        enabled: true,
+        globalDefault: true,
+        isOverridden: false,
+      };
+    }
+    const hasOverride = overrideMap.has(perm.key);
+    const overrideValue = overrideMap.get(perm.key);
+    const isOverridden = Boolean(hasOverride && overrideValue !== globalDefault);
+    return {
+      ...perm,
+      enabled: isOverridden ? Boolean(overrideValue) : globalDefault,
+      globalDefault,
+      isOverridden,
+    };
+  });
+}
+
+export function computeIndividualSettingChangeRows(params: {
+  schoolId: string;
+  policies: FeaturePolicyCategory[];
+  overrides: IndividualFeatureOverride[];
+  students: Student[];
+  conductors: Conductor[];
+  fleetManagers: FleetManager[];
+}): IndividualSettingChangeRow[] {
+  const { schoolId, policies, overrides, students, conductors, fleetManagers } = params;
+
+  const studentMap = new Map(
+    students.filter((s) => s.school_id === schoolId).map((s) => [s.id, s])
+  );
+  const conductorMap = new Map(
+    conductors.filter((c) => c.school_id === schoolId).map((c) => [c.id, c])
+  );
+  const fleetManagerMap = new Map(
+    fleetManagers.filter((fm) => fm.school_id === schoolId).map((fm) => [fm.id, fm])
+  );
+
+  const permLookupByEntity: Record<IndividualEntityType, Map<string, FeaturePermissionItem>> = {
+    student: new Map(
+      getIndividualEditablePermissions(policies, 'student').map((p) => [p.key, p])
+    ),
+    conductor: new Map(
+      getIndividualEditablePermissions(policies, 'conductor').map((p) => [p.key, p])
+    ),
+    fleetManager: new Map(
+      getIndividualEditablePermissions(policies, 'fleetManager').map((p) => [p.key, p])
+    ),
+  };
+
+  const rows: IndividualSettingChangeRow[] = [];
+  const seenKeys = new Set<string>();
+
+  for (const ov of overrides) {
+    if (ov.school_id !== schoolId) continue;
+    const dedupKey = `${ov.entityType}:${ov.entityId}:${ov.permissionKey}`;
+    if (seenKeys.has(dedupKey)) continue;
+    seenKeys.add(dedupKey);
+
+    const permDef = permLookupByEntity[ov.entityType]?.get(ov.permissionKey);
+    if (!permDef || permDef.locked) continue;
+
+    // Only show overrides that differ from the current global default
+    if (ov.enabled === permDef.enabled) continue;
+
+    let entityName = '';
+    let entitySecondaryId = ov.entityId;
+    if (ov.entityType === 'student') {
+      const stu = studentMap.get(ov.entityId);
+      if (!stu) continue;
+      entityName = stu.name;
+      entitySecondaryId = stu.adm;
+    } else if (ov.entityType === 'conductor') {
+      const cnd = conductorMap.get(ov.entityId);
+      if (!cnd) continue;
+      entityName = cnd.name;
+      entitySecondaryId = cnd.id;
+    } else {
+      const fm = fleetManagerMap.get(ov.entityId);
+      if (!fm) continue;
+      entityName = fm.name;
+      entitySecondaryId = fm.id;
+    }
+
+    rows.push({
+      overrideId: ov.id,
+      school_id: schoolId,
+      entityType: ov.entityType,
+      entityTypeLabel: ENTITY_TYPE_LABELS[ov.entityType],
+      entityId: ov.entityId,
+      entityName,
+      entitySecondaryId,
+      categoryId: ENTITY_POLICY_CONFIG[ov.entityType].categoryId,
+      permissionKey: ov.permissionKey,
+      settingLabel: permDef.label,
+      globalDefault: permDef.enabled,
+      individualSetting: ov.enabled,
+    });
+  }
+
+  return rows.sort((a, b) => {
+    const byName = a.entityName.localeCompare(b.entityName);
+    if (byName !== 0) return byName;
+    const byType = a.entityTypeLabel.localeCompare(b.entityTypeLabel);
+    if (byType !== 0) return byType;
+    return a.settingLabel.localeCompare(b.settingLabel);
+  });
+}
+

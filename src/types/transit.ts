@@ -211,3 +211,41 @@ export interface FeaturePolicyCategory {
   sharedNote?: string;
 }
 
+export interface FleetManager {
+  id: string;
+  school_id: string;
+  name: string;
+  phone: string;
+  email: string;
+  zone: string;
+  status: 'Active' | 'Disabled';
+}
+
+export type IndividualEntityType = 'student' | 'conductor' | 'fleetManager';
+
+export type FeatureEntityFilter = 'general' | IndividualEntityType;
+
+export interface IndividualFeatureOverride {
+  id: string;
+  school_id: string;
+  entityType: IndividualEntityType;
+  entityId: string;
+  permissionKey: string;
+  enabled: boolean;
+}
+
+export interface IndividualSettingChangeRow {
+  overrideId: string;
+  school_id: string;
+  entityType: IndividualEntityType;
+  entityTypeLabel: 'Student' | 'Conductor' | 'Fleet Manager';
+  entityId: string;
+  entityName: string;
+  entitySecondaryId: string;
+  categoryId: FeatureCategoryId;
+  permissionKey: string;
+  settingLabel: string;
+  globalDefault: boolean;
+  individualSetting: boolean;
+}
+

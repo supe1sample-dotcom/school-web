@@ -5,6 +5,7 @@ import {
   AuthState,
   Bus,
   Conductor,
+  FleetManager,
   HistoricalAlert,
   RouteInfo,
   SchoolProfile,
@@ -196,6 +197,13 @@ export const INITIAL_CONDUCTORS: Conductor[] = [
   { id: 'CND-204', school_id: DEFAULT_SCHOOL_ID, name: 'Sonia Alvarez', phone: '+1 555-0204', bus: 'Bus 04', status: 'Active', history: ['Dec 7 · Drop #4 (Completed)'] },
   { id: 'CND-205', school_id: DEFAULT_SCHOOL_ID, name: 'Kenji Takahashi', phone: '+1 555-0205', bus: 'Bus 05', status: 'Active', history: ['Dec 6 · Drop #5 (Completed)'] },
   { id: 'CND-206', school_id: DEFAULT_SCHOOL_ID, name: 'Robert Miller', phone: '+1 555-0206', bus: 'Unassigned', status: 'Disabled', history: ['Nov 28 · Pickup #6 (Completed)'] },
+];
+
+export const INITIAL_FLEET_MANAGERS: FleetManager[] = [
+  { id: 'FM-301', school_id: DEFAULT_SCHOOL_ID, name: 'Vikram Nair', phone: '+1 555-0301', email: 'v.nair@oakridge.edu', zone: 'North Ridge & Oakwood Sector', status: 'Active' },
+  { id: 'FM-302', school_id: DEFAULT_SCHOOL_ID, name: 'Claire Holloway', phone: '+1 555-0302', email: 'c.holloway@oakridge.edu', zone: 'Maple Grove & East Corridor', status: 'Active' },
+  { id: 'FM-303', school_id: DEFAULT_SCHOOL_ID, name: 'Samuel Boateng', phone: '+1 555-0303', email: 's.boateng@oakridge.edu', zone: 'Cedar Park & Lakeside Depot', status: 'Active' },
+  { id: 'FM-304', school_id: DEFAULT_SCHOOL_ID, name: 'Nadia Kowalski', phone: '+1 555-0304', email: 'n.kowalski@oakridge.edu', zone: 'Athletics & Reserve Fleet', status: 'Active' },
 ];
 
 export const INITIAL_ROUTES: RouteInfo[] = [
